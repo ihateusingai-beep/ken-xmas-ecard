@@ -131,7 +131,7 @@ const en: Content = {
       step2: 'Gifts drop as you move. Look for the gold letter.',
       step3: 'Tap the gold letter (or “Open letter”) to read the wish.',
       gotIt: 'Got it — let’s play',
-      hint: 'You can skip straight to the letter anytime.',
+      hint: 'Or tap “Open letter now” below to skip the game.',
     },
   },
   settings: {
@@ -205,7 +205,7 @@ const zh: Content = {
       step2: '郁動就會掉禮物；留意金色嘅信。',
       step3: '撳金色信（或「打開聖誕信」）睇祝福。',
       gotIt: '明白，開始',
-      hint: '隨時可以「直接開信」。',
+      hint: '或撳下面「直接開信」跳過玩法。',
     },
   },
   settings: {

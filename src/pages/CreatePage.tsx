@@ -88,15 +88,20 @@ export function CreatePage() {
     })
     setBusy(false)
     if (r === 'copied') setFeedback(c.copied)
-    else if (r === 'failed') setFeedback('Share failed')
-    else if (r === 'shared') setFeedback(c.copied.replace('copied', 'shared').replace('已複製', '已分享'))
+    else if (r === 'failed') setFeedback(locale === 'zh-Hant' ? '分享失敗' : 'Share failed')
+    else if (r === 'cancelled') setFeedback(null)
+    else if (r === 'shared') setFeedback(locale === 'zh-Hant' ? '已分享。' : 'Shared.')
   }
 
+  /** Pure clipboard — never open share sheet (old path reused shareOrCopy). */
   const copyOnly = async () => {
     if (!readyUrl) return
-    const r = await shareOrCopy({ title: content.brand, text: c.shareText, url: readyUrl })
-    if (r === 'copied' || r === 'shared') setFeedback(c.copied)
-    else setFeedback('Copy failed')
+    try {
+      await navigator.clipboard.writeText(readyUrl)
+      setFeedback(c.copied)
+    } catch {
+      setFeedback(locale === 'zh-Hant' ? '複製失敗' : 'Copy failed')
+    }
   }
 
   return (
@@ -243,6 +248,7 @@ export function CreatePage() {
                 ✕
               </button>
             </div>
+            {feedback && <p className="feedback">{feedback}</p>}
             {recent.length === 0 ? (
               <p className="privacy">{c.emptyRecent}</p>
             ) : (
@@ -259,8 +265,12 @@ export function CreatePage() {
                         className="btn btn-ghost"
                         type="button"
                         onClick={async () => {
-                          await navigator.clipboard?.writeText(item.url)
-                          setFeedback(c.copied)
+                          try {
+                            await navigator.clipboard.writeText(item.url)
+                            setFeedback(c.copied)
+                          } catch {
+                            setFeedback(locale === 'zh-Hant' ? '複製失敗' : 'Copy failed')
+                          }
                         }}
                       >
                         {c.copy}
@@ -268,7 +278,10 @@ export function CreatePage() {
                       <button
                         className="btn btn-danger"
                         type="button"
-                        onClick={() => setRecent(removeManaged(item.id))}
+                        onClick={() => {
+                          setRecent(removeManaged(item.id))
+                          setFeedback(locale === 'zh-Hant' ? '已刪除。' : 'Deleted.')
+                        }}
                       >
                         {c.delete}
                       </button>

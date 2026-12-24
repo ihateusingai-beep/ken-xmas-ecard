@@ -5,13 +5,24 @@ const LS = 'ken-xmas.coach.v1'
 
 type Props = {
   onDismiss: () => void
+  /** Real skip — must open the letter (hint alone was dead). */
+  onSkipToLetter?: () => void
   visible: boolean
 }
 
-export function CoachOverlay({ visible, onDismiss }: Props) {
+export function CoachOverlay({ visible, onDismiss, onSkipToLetter }: Props) {
   const { content } = useLocale()
   const c = content.play.coach
   if (!visible) return null
+
+  const dismiss = () => {
+    try {
+      localStorage.setItem(LS, '1')
+    } catch {
+      /* ignore */
+    }
+    onDismiss()
+  }
 
   return (
     <div className="coach" role="dialog" aria-modal="true" aria-label={c.title}>
@@ -26,20 +37,23 @@ export function CoachOverlay({ visible, onDismiss }: Props) {
           <li>{c.step2}</li>
           <li>{c.step3}</li>
         </ol>
-        <button
-          className="btn btn-gold"
-          type="button"
-          onClick={() => {
-            try {
-              localStorage.setItem(LS, '1')
-            } catch {
-              /* ignore */
-            }
-            onDismiss()
-          }}
-        >
-          {c.gotIt}
-        </button>
+        <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <button className="btn btn-gold" type="button" onClick={dismiss}>
+            {c.gotIt}
+          </button>
+          {onSkipToLetter && (
+            <button
+              className="btn btn-ghost"
+              type="button"
+              onClick={() => {
+                dismiss()
+                onSkipToLetter()
+              }}
+            >
+              {content.play.skipToLetter}
+            </button>
+          )}
+        </div>
         <p className="privacy" style={{ marginTop: 8 }}>
           {c.hint}
         </p>

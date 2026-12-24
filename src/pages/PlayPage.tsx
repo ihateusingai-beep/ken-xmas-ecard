@@ -110,6 +110,13 @@ export function PlayPage() {
     })
   }, [audio, dismissCoach])
 
+  /** Close letter overlay and restore play controls (was stuck on phase=letter). */
+  const tuckLetter = useCallback(() => {
+    setLetterOpen(false)
+    setLetterReveal(false)
+    setPhase('play')
+  }, [])
+
   const onOpenGift = useCallback(
     (g: Gift) => {
       setGifts((prev) => prev.filter((x) => x.id !== g.id))
@@ -231,6 +238,7 @@ export function PlayPage() {
           dismissCoach()
           audio.unlock()
         }}
+        onSkipToLetter={openLetter}
       />
 
       {letterOpen && (
@@ -243,7 +251,7 @@ export function PlayPage() {
             <CardFace card={card} ceremonial />
             <div className="row letter-actions">
               {use3d && (
-                <button className="btn btn-ghost" type="button" onClick={() => setLetterOpen(false)}>
+                <button className="btn btn-ghost" type="button" onClick={tuckLetter}>
                   {content.play.tuck}
                 </button>
               )}
