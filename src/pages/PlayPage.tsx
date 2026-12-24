@@ -31,6 +31,19 @@ function canUseWebGL(): boolean {
   }
 }
 
+/** Prefer static card on phones / Save-Data / coarse pointer — skip 3MB three path. */
+function preferStaticScene(): boolean {
+  try {
+    const c = navigator as Navigator & { connection?: { saveData?: boolean } }
+    if (c.connection?.saveData) return true
+    if (window.matchMedia('(max-width: 720px)').matches) return true
+    if (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 900) return true
+  } catch {
+    /* ignore */
+  }
+  return false
+}
+
 class ErrorBoundary extends Component<{ children: ReactNode; onError: () => void }, { err: boolean }> {
   state = { err: false }
   static getDerivedStateFromError() {
@@ -56,6 +69,7 @@ export function PlayPage() {
   const [letterOpen, setLetterOpen] = useState(false)
   const [letterFound, setLetterFound] = useState(false)
   const [webgl, setWebgl] = useState(true)
+  const [force3d, setForce3d] = useState(false)
   const [sceneError, setSceneError] = useState(false)
   const [letterReveal, setLetterReveal] = useState(false)
   const [giftToast, setGiftToast] = useState<string | null>(null)
@@ -168,7 +182,7 @@ export function PlayPage() {
     setPhase('boot')
   }
 
-  const use3d = webgl && !sceneError
+  const use3d = webgl && !sceneError && (force3d || !preferStaticScene())
 
   if (phase === 'boot') {
     return (
@@ -204,7 +218,19 @@ export function PlayPage() {
           </ErrorBoundary>
         </Suspense>
       ) : (
-        !letterOpen && <StaticCardFallback card={card} onOpenLetter={openLetter} />
+        !letterOpen && (
+          <StaticCardFallback
+            onOpenLetter={openLetter}
+            onTry3d={
+              webgl && !sceneError
+                ? () => {
+                    setForce3d(true)
+                    audio.unlock()
+                  }
+                : undefined
+            }
+          />
+        )
       )}
 
       {use3d && (

@@ -1,6 +1,6 @@
 import type { CardData } from '../lib/card'
 import { MESSAGE_MAX, NAME_MAX, TITLE_MAX } from '../lib/card'
-import { publicUrl } from '../lib/asset'
+import { BrandIcon } from './BrandIcon'
 import { useLocale } from '../lib/locale'
 
 type FieldHandlers = {
@@ -38,9 +38,7 @@ export function CardFace({ card, sealed = false, ceremonial = false, fields }: P
       className={`card-face${sealed ? ' sealed' : ''}${ceremonial ? ' ceremonial' : ''}`}
     >
       {sealed && <span className="sealed-stamp">SEALED</span>}
-      {!ceremonial && (
-        <img className="card-mark" src={publicUrl('icon.jpg')} alt="" width={42} height={42} />
-      )}
+      {!ceremonial && <BrandIcon className="card-mark" size={42} />}
 
       {editable ? (
         <>

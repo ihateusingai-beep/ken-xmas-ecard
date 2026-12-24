@@ -47,9 +47,12 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const letter = useRef<Howl | null>(null)
   const unlockedRef = useRef(false)
   const musicOnRef = useRef(musicOn)
+  const loadedRef = useRef(false)
   musicOnRef.current = musicOn
 
-  useEffect(() => {
+  const ensureLoaded = useCallback(() => {
+    if (loadedRef.current) return
+    loadedRef.current = true
     bgm.current = new Howl({
       src: [publicUrl('audio/xmas-loop.mp3')],
       loop: true,
@@ -67,28 +70,38 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       volume: 0.5,
       preload: true,
     })
+  }, [])
+
+  useEffect(() => {
     return () => {
       bgm.current?.unload()
       seal.current?.unload()
       letter.current?.unload()
+      bgm.current = null
+      seal.current = null
+      letter.current = null
+      loadedRef.current = false
     }
   }, [])
 
-  const setMusicOn = useCallback((v: boolean) => {
-    setMusicOnState(v)
-    try {
-      localStorage.setItem(LS_MUSIC, v ? '1' : '0')
-    } catch {
-      /* ignore */
-    }
-    const h = bgm.current
-    if (!h) return
-    if (v && unlockedRef.current) {
-      if (!h.playing()) h.play()
-    } else {
-      h.pause()
-    }
-  }, [])
+  const setMusicOn = useCallback(
+    (v: boolean) => {
+      setMusicOnState(v)
+      try {
+        localStorage.setItem(LS_MUSIC, v ? '1' : '0')
+      } catch {
+        /* ignore */
+      }
+      if (v && unlockedRef.current) {
+        ensureLoaded()
+        const h = bgm.current
+        if (h && !h.playing()) h.play()
+      } else {
+        bgm.current?.pause()
+      }
+    },
+    [ensureLoaded],
+  )
 
   const setSfxOn = useCallback((v: boolean) => {
     setSfxOnState(v)
@@ -100,6 +113,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const unlock = useCallback(() => {
+    ensureLoaded()
     if (unlockedRef.current) {
       if (musicOnRef.current && bgm.current && !bgm.current.playing()) bgm.current.play()
       return
@@ -114,23 +128,26 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         /* blocked */
       }
     }
-  }, [])
+  }, [ensureLoaded])
 
   const ensureBgm = useCallback(() => {
     if (!unlockedRef.current || !musicOnRef.current) return
+    ensureLoaded()
     const h = bgm.current
     if (h && !h.playing()) h.play()
-  }, [])
+  }, [ensureLoaded])
 
   const playSeal = useCallback(() => {
     if (!sfxOn) return
+    ensureLoaded()
     seal.current?.play()
-  }, [sfxOn])
+  }, [sfxOn, ensureLoaded])
 
   const playLetter = useCallback(() => {
     if (!sfxOn) return
+    ensureLoaded()
     letter.current?.play()
-  }, [sfxOn])
+  }, [sfxOn, ensureLoaded])
 
   const api = useMemo(
     () => ({

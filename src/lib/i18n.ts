@@ -57,6 +57,7 @@ export type Content = {
     letterKicker: string
     fallbackTitle: string
     fallbackBody: string
+    try3d: string
     coach: {
       title: string
       step1: string
@@ -135,6 +136,7 @@ const en: Content = {
     letterKicker: 'A letter for you',
     fallbackTitle: 'Your Christmas letter is ready',
     fallbackBody: 'This device skipped the 3D workshop. You can still open the letter.',
+    try3d: 'Try 3D workshop',
     coach: {
       title: 'How to open the surprise',
       step1: 'The red helper in the middle is yours — drag it left & right.',
@@ -214,6 +216,7 @@ const zh: Content = {
     letterKicker: '有信俾你',
     fallbackTitle: '你份聖誕信準備好',
     fallbackBody: '部機略過 3D 工房都得，直接開信睇祝福。',
+    try3d: '試 3D 工房',
     coach: {
       title: '點樣拆驚喜',
       step1: '中間嗰個紅色小幫手係你嘅——左右拖佢。',
