@@ -23,6 +23,35 @@ type Props = {
   fields?: FieldHandlers
 }
 
+/** Pure-CSS festive ornaments — no text, no emoji in copy. */
+function XmasDeco() {
+  return (
+    <div className="xmas-deco" aria-hidden>
+      <div className="xmas-ribbon">
+        <span className="xmas-ribbon-center" />
+      </div>
+      <span className="xmas-holly hl-tl" />
+      <span className="xmas-holly hl-tr" />
+      <span className="xmas-holly hl-bl" />
+      <span className="xmas-holly hl-br" />
+      <span className="xmas-snow s1" />
+      <span className="xmas-snow s2" />
+      <span className="xmas-snow s3" />
+      <span className="xmas-snow s4" />
+      <span className="xmas-snow s5" />
+      <div className="xmas-lights">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+    </div>
+  )
+}
+
 export function CardFace({ card, sealed = false, ceremonial = false, fields }: Props) {
   const { content } = useLocale()
   const editable = !!fields?.editable
@@ -34,11 +63,16 @@ export function CardFace({ card, sealed = false, ceremonial = false, fields }: P
   const from = fields?.from ?? card.from ?? ''
 
   return (
-    <div
-      className={`card-face${sealed ? ' sealed' : ''}${ceremonial ? ' ceremonial' : ''}`}
-    >
-      {sealed && <span className="sealed-stamp">SEALED</span>}
-      {!ceremonial && <BrandIcon className="card-mark" size={42} />}
+    <div className={`card-face${sealed ? ' sealed' : ''}${ceremonial ? ' ceremonial' : ''}${editable ? ' editing' : ''}`}>
+      <XmasDeco />
+      {sealed && (
+        <span className="sealed-stamp" aria-label="sealed">
+          <span className="sealed-wax" />
+          <span className="sealed-text">SEALED</span>
+        </span>
+      )}
+      {!ceremonial && !editable && <BrandIcon className="card-mark" size={42} />}
+      {!ceremonial && editable && <BrandIcon className="card-mark" size={42} />}
 
       {editable ? (
         <>
@@ -99,10 +133,12 @@ export function CardFace({ card, sealed = false, ceremonial = false, fields }: P
         <>
           {to ? (
             <div className="letter-addressee">
-              {content.create.toLabel} · {to}
+              <span className="letter-to-kicker">{content.create.toLabel}</span>
+              <span className="letter-to-name">{to}</span>
             </div>
           ) : null}
           <h2 className="letter-title">{title}</h2>
+          <div className="letter-divider" aria-hidden />
           <div className="card-wish">{message}</div>
           <div className="letter-signature">{from ? content.play.from(from) : ''}</div>
         </>
