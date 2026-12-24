@@ -27,7 +27,7 @@ export const LOCALES: Locale[] = ['en', 'zh-Hant']
 const DEFAULT_WISH_EN =
   'Merry Christmas.\nLie flat. Less hustle, more freebies, less noise in the head.\nMay luck drop on the couch, mental load stay light, and lying flat count as a valid life skill this season.'
 const DEFAULT_WISH_ZH =
-  '聖誕快樂。\n今年主打躺平：少做啲、收多啲，禮物自己跌落嚟；腦入面少啲內耗，唔好成日自己同自己拗。\n祝你躺得平、不勞而獲，精神健康都有份——聖誕呢排，心輕啲就得。'
+  '聖誕快樂。\n今年主打躺平：少做啲、收多啲，禮物自己跌落嚟；腦入面少啲內耗。\n祝你躺平、不勞而獲，精神健康——聖誕呢排，輕鬆啲就得。'
 
 export function defaultWish(locale: Locale): string {
   return locale === 'zh-Hant' ? DEFAULT_WISH_ZH : DEFAULT_WISH_EN
