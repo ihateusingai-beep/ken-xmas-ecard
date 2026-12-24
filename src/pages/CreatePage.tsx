@@ -17,9 +17,12 @@ import {
 import { messageHint } from '../lib/i18n'
 import { useLocale } from '../lib/locale'
 import { ShareQr } from '../components/ShareQr'
+import { AudioToggles } from '../components/AudioToggles'
+import { useAudio } from '../lib/audio'
 
 export function CreatePage() {
   const { locale, setLocale, content } = useLocale()
+  const audio = useAudio()
   const nav = useNavigate()
   const c = content.create
   const wishDefault = defaultWish(locale)
@@ -56,6 +59,8 @@ export function CreatePage() {
   }, [readyUrl, card, wishDefault])
 
   const seal = () => {
+    audio.unlock()
+    audio.playSeal()
     setBusy(true)
     setFeedback(null)
     try {
@@ -104,6 +109,7 @@ export function CreatePage() {
         }
         right={
           <>
+            <AudioToggles />
             <button className="icon-btn" type="button" aria-label={c.recent} onClick={() => setShowRecent(true)}>
               ≡
             </button>
@@ -161,6 +167,7 @@ export function CreatePage() {
                 {readyUrl}
               </p>
               <p className="privacy">{c.shareHow}</p>
+              <p className="privacy credits">{content.settings.credits}</p>
             </div>
           </>
         ) : (
@@ -201,6 +208,7 @@ export function CreatePage() {
                 </button>
               </div>
               <p className="privacy">{c.privacy}</p>
+              <p className="privacy credits">{content.settings.credits}</p>
             </div>
           </form>
         )}

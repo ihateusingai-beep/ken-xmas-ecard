@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppBar } from '../components/AppBar'
+import { AudioToggles } from '../components/AudioToggles'
 import { CardFace } from '../components/CardFace'
 import {
   cardFromSearch,
@@ -8,6 +9,7 @@ import {
   normalizeCard,
   type CardData,
 } from '../lib/card'
+import { useAudio } from '../lib/audio'
 import { useLocale } from '../lib/locale'
 import { PlayScene, type Gift } from '../scene/PlayScene'
 
@@ -15,6 +17,7 @@ type Phase = 'boot' | 'play' | 'letter'
 
 export function PlayPage() {
   const { locale, setLocale, content } = useLocale()
+  const audio = useAudio()
   const [runId, setRunId] = useState(0)
   const [phase, setPhase] = useState<Phase>('boot')
   const [charge, setCharge] = useState(0)
@@ -61,10 +64,19 @@ export function PlayPage() {
   const onOpenGift = useCallback((g: Gift) => {
     setGifts((prev) => prev.filter((x) => x.id !== g.id))
     if (g.kind === 'letter') {
+      audio.unlock()
+      audio.playLetter()
       setLetterOpen(true)
       setPhase('letter')
     }
-  }, [])
+  }, [audio])
+
+  const openLetter = () => {
+    audio.unlock()
+    audio.playLetter()
+    setLetterOpen(true)
+    setPhase('letter')
+  }
 
   const replay = () => {
     setGifts([])
@@ -104,6 +116,7 @@ export function PlayPage() {
             showBrandLink
             right={
               <>
+                <AudioToggles />
                 <Link className="btn btn-ghost" to="/create" style={{ textDecoration: 'none' }}>
                   {content.settings.createCard}
                 </Link>
@@ -131,7 +144,7 @@ export function PlayPage() {
                 {content.play.badge}
               </div>
               <div>{content.play.instruction}</div>
-              <div className="charge" style={{ margin: '0.65rem auto 0' }}>
+              <div className="charge hud-ticks" style={{ margin: '0.65rem auto 0' }}>
                 <span style={{ width: `${Math.round(charge * 100)}%` }} />
               </div>
             </>
@@ -142,14 +155,7 @@ export function PlayPage() {
         <div className="hud-bottom">
           <div className="pill">{content.play.giftReady}</div>
           {letterFound && !letterOpen && (
-            <button
-              className="btn btn-gold"
-              type="button"
-              onClick={() => {
-                setLetterOpen(true)
-                setPhase('letter')
-              }}
-            >
+            <button className="btn btn-gold" type="button" onClick={openLetter}>
               {content.play.openLetter}
             </button>
           )}
@@ -177,6 +183,9 @@ export function PlayPage() {
                 {content.play.createOwn}
               </Link>
             </div>
+            <p className="privacy credits" style={{ marginTop: 10 }}>
+              {content.settings.credits}
+            </p>
           </div>
         </div>
       )}

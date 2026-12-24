@@ -54,6 +54,10 @@ export type Content = {
     language: string
     createCard: string
     close: string
+    audio: string
+    music: string
+    sfx: string
+    credits: string
   }
 }
 
@@ -110,6 +114,11 @@ const en: Content = {
     language: 'Language',
     createCard: 'Create a card',
     close: 'Close',
+    audio: 'Audio',
+    music: 'Christmas music',
+    sfx: 'Sound effects',
+    credits:
+      'BGM: “Happy synths loop with slight christmas feeling” by 3xBlast (CC0 · OpenGameArt). Short cues: original Ken library trims. Gundam cues are accent-only.',
   },
 }
 
@@ -166,6 +175,11 @@ const zh: Content = {
     language: '語言',
     createCard: '建立賀卡',
     close: '關閉',
+    audio: '聲音',
+    music: '聖誕音樂',
+    sfx: '音效',
+    credits:
+      'BGM：3xBlast「Happy synths loop…」（CC0 · OpenGameArt）。短音效：Ken 自有庫裁剪。高達只作氣氛點綴。',
   },
 }
 

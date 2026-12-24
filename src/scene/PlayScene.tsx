@@ -137,6 +137,15 @@ function HelperMecha({
       colliders={false}
       canSleep={false}
     >
+      {/* thin psycho foot ring — accent only */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.82, 0]}>
+        <ringGeometry args={[0.55, 0.68, 32]} />
+        <meshBasicMaterial color="#e879c7" transparent opacity={0.35} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.81, 0]}>
+        <ringGeometry args={[0.28, 0.34, 24]} />
+        <meshBasicMaterial color="#5ee7ff" transparent opacity={0.25} />
+      </mesh>
       <group scale={0.72} onPointerDown={onDown} onPointerMove={onMove}>
         {/* fat invisible hit pad for easy drag */}
         <mesh position={[0, 0.2, 0.2]} visible={false}>
