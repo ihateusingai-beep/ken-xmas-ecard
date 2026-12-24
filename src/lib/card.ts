@@ -25,9 +25,9 @@ export const LS_KEY = 'ken-xmas.managed-cards.v1'
 export const LOCALES: Locale[] = ['en', 'zh-Hant']
 
 const DEFAULT_WISH_EN =
-  'Merry Christmas.\nThis year\'s wish is simple: less grind, more gifts, fortune that shows up while you\'re horizontal.\nMay you get lucky without overtime — pure Christmas-grade unearned joy (legal edition).'
+  'Merry Christmas.\nKeep it simple this year: less hustle, more freebies, luck that rolls in while you\'re on the couch.\nHere\'s to getting lucky without the overtime — Christmas-only, no guilt.'
 const DEFAULT_WISH_ZH =
-  '聖誕快樂。\n今年願望好簡單：少做多收、躺住都有禮物，努力嗰截交俾運氣。\n願你不勞而獲——至少聖誕呢日，合法版。'
+  '聖誕快樂。\n今年好簡單：少做啲、收多啲，躺喺度都有禮物，努力嗰截交俾運氣啦。\n祝你不勞而獲——至少聖誕呢日得，唔使內疚。'
 
 export function defaultWish(locale: Locale): string {
   return locale === 'zh-Hant' ? DEFAULT_WISH_ZH : DEFAULT_WISH_EN
