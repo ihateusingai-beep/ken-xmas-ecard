@@ -137,80 +137,151 @@ function HelperMecha({
       colliders={false}
       canSleep={false}
     >
-      {/* thin psycho foot ring — accent only */}
+      {/* soft accent rings under feet */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.82, 0]}>
-        <ringGeometry args={[0.55, 0.68, 32]} />
-        <meshBasicMaterial color="#e879c7" transparent opacity={0.35} />
+        <ringGeometry args={[0.52, 0.72, 40]} />
+        <meshBasicMaterial color="#e879c7" transparent opacity={0.38} depthWrite={false} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.81, 0]}>
-        <ringGeometry args={[0.28, 0.34, 24]} />
-        <meshBasicMaterial color="#5ee7ff" transparent opacity={0.25} />
+        <ringGeometry args={[0.22, 0.34, 28]} />
+        <meshBasicMaterial color="#5ee7ff" transparent opacity={0.28} depthWrite={false} />
       </mesh>
-      <group scale={0.72} onPointerDown={onDown} onPointerMove={onMove}>
+      <group scale={0.78} onPointerDown={onDown} onPointerMove={onMove}>
         {/* fat invisible hit pad for easy drag */}
         <mesh position={[0, 0.2, 0.2]} visible={false}>
           <boxGeometry args={[2.2, 2.4, 1.2]} />
           <meshBasicMaterial transparent opacity={0} />
         </mesh>
-        <mesh position={[-0.26, -0.5, 0]} castShadow>
-          <boxGeometry args={[0.2, 0.55, 0.24]} />
-          <meshStandardMaterial color="#6b1d1d" roughness={0.55} />
+
+        {/* legs — rounded */}
+        <mesh position={[-0.22, -0.48, 0.02]} castShadow>
+          <capsuleGeometry args={[0.11, 0.28, 6, 12]} />
+          <meshStandardMaterial color="#5c1818" roughness={0.55} />
         </mesh>
-        <mesh position={[0.26, -0.5, 0]} castShadow>
-          <boxGeometry args={[0.2, 0.55, 0.24]} />
-          <meshStandardMaterial color="#6b1d1d" roughness={0.55} />
+        <mesh position={[0.22, -0.48, 0.02]} castShadow>
+          <capsuleGeometry args={[0.11, 0.28, 6, 12]} />
+          <meshStandardMaterial color="#5c1818" roughness={0.55} />
         </mesh>
-        <mesh position={[0, 0.05, 0]} castShadow>
-          <boxGeometry args={[0.78, 0.85, 0.46]} />
-          <meshStandardMaterial color="#c43c3c" roughness={0.45} metalness={0.15} />
+        {/* boots */}
+        <mesh position={[-0.22, -0.72, 0.06]} castShadow rotation={[0.15, 0, 0]}>
+          <boxGeometry args={[0.22, 0.12, 0.3]} />
+          <meshStandardMaterial color="#2a1f18" roughness={0.7} />
         </mesh>
-        <mesh position={[0, -0.15, 0.24]}>
-          <boxGeometry args={[0.8, 0.1, 0.04]} />
+        <mesh position={[0.22, -0.72, 0.06]} castShadow rotation={[0.15, 0, 0]}>
+          <boxGeometry args={[0.22, 0.12, 0.3]} />
+          <meshStandardMaterial color="#2a1f18" roughness={0.7} />
+        </mesh>
+
+        {/* soft torso */}
+        <mesh position={[0, 0.08, 0]} castShadow>
+          <capsuleGeometry args={[0.36, 0.42, 8, 16]} />
+          <meshStandardMaterial color="#c43c3c" roughness={0.42} metalness={0.12} />
+        </mesh>
+        {/* belly panel */}
+        <mesh position={[0, -0.02, 0.3]}>
+          <boxGeometry args={[0.42, 0.28, 0.06]} />
+          <meshStandardMaterial color="#9b2c2c" roughness={0.5} />
+        </mesh>
+        {/* belt + buckle */}
+        <mesh position={[0, -0.18, 0.02]}>
+          <torusGeometry args={[0.34, 0.04, 8, 24]} />
           <meshStandardMaterial color="#2a1f18" />
         </mesh>
-        <mesh position={[0, -0.15, 0.28]}>
-          <boxGeometry args={[0.14, 0.12, 0.04]} />
-          <meshStandardMaterial color="#c9a227" metalness={0.5} roughness={0.3} />
+        <mesh position={[0, -0.18, 0.34]}>
+          <boxGeometry args={[0.14, 0.12, 0.05]} />
+          <meshStandardMaterial color="#c9a227" metalness={0.55} roughness={0.28} />
         </mesh>
-        <mesh position={[0, 0.22, 0.26]}>
-          <sphereGeometry args={[0.09, 16, 16]} />
+
+        {/* scarf */}
+        <mesh position={[0, 0.42, 0.05]} castShadow>
+          <torusGeometry args={[0.28, 0.07, 8, 20]} />
+          <meshStandardMaterial color="#2f7d4a" roughness={0.65} />
+        </mesh>
+        <mesh position={[0.18, 0.22, 0.28]} rotation={[0.4, 0.3, 0.5]} castShadow>
+          <boxGeometry args={[0.12, 0.42, 0.05]} />
+          <meshStandardMaterial color="#2f7d4a" roughness={0.65} />
+        </mesh>
+
+        {/* core jewel */}
+        <mesh position={[0, 0.2, 0.36]}>
+          <sphereGeometry args={[0.1, 18, 18]} />
           <meshStandardMaterial
             ref={glow}
             color="#e879c7"
             emissive="#e879c7"
-            emissiveIntensity={0.6}
-            roughness={0.25}
+            emissiveIntensity={0.7}
+            roughness={0.22}
+            metalness={0.2}
           />
         </mesh>
+        <pointLight position={[0, 0.25, 0.5]} color="#e879c7" intensity={0.45} distance={2.2} />
+
+        {/* head */}
         <mesh position={[0, 0.72, 0]} castShadow>
-          <sphereGeometry args={[0.28, 20, 20]} />
-          <meshStandardMaterial color="#f3d7c2" roughness={0.6} />
+          <sphereGeometry args={[0.3, 24, 24]} />
+          <meshStandardMaterial color="#f3d7c2" roughness={0.55} />
         </mesh>
-        <mesh position={[0, 0.95, 0]} castShadow>
-          <coneGeometry args={[0.28, 0.42, 8]} />
-          <meshStandardMaterial color="#c43c3c" />
+        {/* eyes */}
+        <mesh position={[-0.09, 0.74, 0.26]}>
+          <sphereGeometry args={[0.045, 12, 12]} />
+          <meshStandardMaterial color="#2a1f18" />
         </mesh>
-        <mesh position={[0, 1.14, 0]}>
-          <sphereGeometry args={[0.08, 12, 12]} />
-          <meshStandardMaterial color="#fff8f0" />
+        <mesh position={[0.09, 0.74, 0.26]}>
+          <sphereGeometry args={[0.045, 12, 12]} />
+          <meshStandardMaterial color="#2a1f18" />
         </mesh>
-        <mesh position={[0, 1.0, -0.05]} scale={0.55}>
-          <coneGeometry args={[0.08, 0.22, 4]} />
+        {/* blush */}
+        <mesh position={[-0.16, 0.66, 0.24]}>
+          <sphereGeometry args={[0.04, 10, 10]} />
+          <meshStandardMaterial color="#e89a9a" transparent opacity={0.55} depthWrite={false} />
+        </mesh>
+        <mesh position={[0.16, 0.66, 0.24]}>
+          <sphereGeometry args={[0.04, 10, 10]} />
+          <meshStandardMaterial color="#e89a9a" transparent opacity={0.55} depthWrite={false} />
+        </mesh>
+
+        {/* hat */}
+        <mesh position={[0, 0.96, 0]} castShadow>
+          <coneGeometry args={[0.3, 0.48, 16]} />
+          <meshStandardMaterial color="#c43c3c" roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 0.78, 0]} castShadow>
+          <cylinderGeometry args={[0.32, 0.34, 0.1, 20]} />
+          <meshStandardMaterial color="#fff8f0" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 1.2, 0]} castShadow>
+          <sphereGeometry args={[0.09, 14, 14]} />
+          <meshStandardMaterial color="#fff8f0" roughness={0.65} />
+        </mesh>
+        {/* gold star on hat */}
+        <mesh position={[0, 1.02, 0.22]} scale={0.55} rotation={[0.2, 0, 0]}>
+          <octahedronGeometry args={[0.12, 0]} />
           <meshStandardMaterial
             color="#c9a227"
-            metalness={0.6}
-            roughness={0.3}
+            metalness={0.65}
+            roughness={0.25}
             emissive="#8a6a20"
-            emissiveIntensity={0.15}
+            emissiveIntensity={0.25}
           />
         </mesh>
-        <mesh position={[-0.62, 0.2, 0]} castShadow>
-          <boxGeometry args={[0.18, 0.55, 0.18]} />
-          <meshStandardMaterial color="#c43c3c" />
+
+        {/* arms */}
+        <mesh position={[-0.52, 0.12, 0]} castShadow rotation={[0, 0, 0.35]}>
+          <capsuleGeometry args={[0.09, 0.28, 6, 12]} />
+          <meshStandardMaterial color="#c43c3c" roughness={0.45} />
         </mesh>
-        <mesh position={[0.62, 0.2, 0]} castShadow>
-          <boxGeometry args={[0.18, 0.55, 0.18]} />
-          <meshStandardMaterial color="#c43c3c" />
+        <mesh position={[0.52, 0.12, 0]} castShadow rotation={[0, 0, -0.35]}>
+          <capsuleGeometry args={[0.09, 0.28, 6, 12]} />
+          <meshStandardMaterial color="#c43c3c" roughness={0.45} />
+        </mesh>
+        {/* mittens */}
+        <mesh position={[-0.68, -0.02, 0.05]} castShadow>
+          <sphereGeometry args={[0.11, 12, 12]} />
+          <meshStandardMaterial color="#fff8f0" roughness={0.7} />
+        </mesh>
+        <mesh position={[0.68, -0.02, 0.05]} castShadow>
+          <sphereGeometry args={[0.11, 12, 12]} />
+          <meshStandardMaterial color="#fff8f0" roughness={0.7} />
         </mesh>
       </group>
     </RigidBody>
@@ -218,6 +289,46 @@ function HelperMecha({
 }
 
 function GiftMesh({ gift, onOpen }: { gift: Gift; onOpen: (g: Gift) => void }) {
+  const isLetter = gift.kind === 'letter'
+  const group = useRef<THREE.Group>(null)
+  const beam = useRef<THREE.MeshStandardMaterial>(null)
+  const spark = useRef<THREE.Points>(null)
+  const born = useRef(performance.now())
+
+  const sparkPos = useMemo(() => {
+    const n = 28
+    const arr = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2
+      const r = 0.15 + (i % 5) * 0.04
+      arr[i * 3] = Math.cos(a) * r
+      arr[i * 3 + 1] = 0.1 + (i % 7) * 0.05
+      arr[i * 3 + 2] = Math.sin(a) * r
+    }
+    return arr
+  }, [])
+
+  useFrame((state) => {
+    if (!isLetter) return
+    const t = state.clock.elapsedTime
+    const age = (performance.now() - born.current) / 1000
+    if (group.current) {
+      group.current.rotation.y = t * 0.9
+      group.current.position.y = Math.sin(t * 2.4) * 0.04
+    }
+    if (beam.current) {
+      beam.current.opacity = 0.18 + Math.sin(t * 3.2) * 0.08
+      beam.current.emissiveIntensity = 0.55 + Math.sin(t * 2.6) * 0.2
+    }
+    if (spark.current) {
+      const mat = spark.current.material as THREE.PointsMaterial
+      const burst = Math.min(1, age * 2.2)
+      mat.opacity = age < 1.2 ? 0.95 * (1 - age / 1.6) + 0.35 : 0.4 + Math.sin(t * 4) * 0.12
+      spark.current.scale.setScalar(0.7 + burst * 1.1 + Math.sin(t * 3) * 0.08)
+      spark.current.rotation.y = t * 0.6
+    }
+  })
+
   const color =
     gift.kind === 'letter'
       ? '#c9a227'
@@ -235,8 +346,8 @@ function GiftMesh({ gift, onOpen }: { gift: Gift; onOpen: (g: Gift) => void }) {
       linearDamping={0.5}
       angularDamping={0.4}
     >
-      <mesh
-        castShadow
+      <group
+        ref={group}
         onClick={(e) => {
           e.stopPropagation()
           onOpen(gift)
@@ -248,23 +359,72 @@ function GiftMesh({ gift, onOpen }: { gift: Gift; onOpen: (g: Gift) => void }) {
           document.body.style.cursor = 'default'
         }}
       >
-        {gift.kind === 'star' ? (
-          <octahedronGeometry args={[0.28, 0]} />
-        ) : gift.kind === 'letter' ? (
-          <boxGeometry args={[0.42, 0.3, 0.1]} />
-        ) : gift.kind === 'crate' ? (
-          <boxGeometry args={[0.34, 0.34, 0.34]} />
-        ) : (
-          <sphereGeometry args={[0.24, 18, 18]} />
+        {isLetter && (
+          <>
+            {/* god-ray / spotlight column */}
+            <mesh position={[0, 1.2, 0]}>
+              <cylinderGeometry args={[0.08, 0.42, 2.4, 16, 1, true]} />
+              <meshStandardMaterial
+                ref={beam}
+                color="#ffe6a0"
+                emissive="#ffd978"
+                emissiveIntensity={0.6}
+                transparent
+                opacity={0.22}
+                side={THREE.DoubleSide}
+                depthWrite={false}
+              />
+            </mesh>
+            <pointLight color="#ffd978" intensity={1.35} distance={4.5} decay={2} position={[0, 0.6, 0]} />
+            <mesh position={[0, 0.05, 0]}>
+              <sphereGeometry args={[0.55, 16, 16]} />
+              <meshBasicMaterial color="#ffd978" transparent opacity={0.12} depthWrite={false} />
+            </mesh>
+            <points ref={spark}>
+              <bufferGeometry>
+                <bufferAttribute attach="attributes-position" args={[sparkPos, 3]} />
+              </bufferGeometry>
+              <pointsMaterial
+                color="#fff6d0"
+                size={0.07}
+                sizeAttenuation
+                transparent
+                opacity={0.85}
+                depthWrite={false}
+              />
+            </points>
+            {/* soft ground disc under letter */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]}>
+              <ringGeometry args={[0.15, 0.55, 32]} />
+              <meshBasicMaterial color="#c9a227" transparent opacity={0.35} depthWrite={false} />
+            </mesh>
+          </>
         )}
-        <meshStandardMaterial
-          color={color}
-          emissive={color}
-          emissiveIntensity={gift.kind === 'letter' ? 0.55 : 0.22}
-          metalness={0.25}
-          roughness={0.4}
-        />
-      </mesh>
+        <mesh castShadow>
+          {gift.kind === 'star' ? (
+            <octahedronGeometry args={[0.28, 0]} />
+          ) : gift.kind === 'letter' ? (
+            <boxGeometry args={[0.48, 0.34, 0.12]} />
+          ) : gift.kind === 'crate' ? (
+            <boxGeometry args={[0.34, 0.34, 0.34]} />
+          ) : (
+            <sphereGeometry args={[0.24, 18, 18]} />
+          )}
+          <meshStandardMaterial
+            color={color}
+            emissive={color}
+            emissiveIntensity={isLetter ? 0.85 : 0.22}
+            metalness={isLetter ? 0.45 : 0.25}
+            roughness={isLetter ? 0.28 : 0.4}
+          />
+        </mesh>
+        {isLetter && (
+          <mesh position={[0, 0, 0.07]}>
+            <boxGeometry args={[0.18, 0.12, 0.02]} />
+            <meshStandardMaterial color="#fff8e8" emissive="#fff0c8" emissiveIntensity={0.35} />
+          </mesh>
+        )}
+      </group>
     </RigidBody>
   )
 }
