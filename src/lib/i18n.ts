@@ -34,6 +34,9 @@ export type Content = {
     qrHint: string
     saveQr: string
     shareHow: string
+    wishStyleLabel: string
+    wishKen: string
+    wishClassic: string
   }
   play: {
     loading: string
@@ -107,6 +110,9 @@ const en: Content = {
     qrHint: 'Scan this QR (best for WhatsApp / AirDrop photo). No account needed.',
     saveQr: 'Save QR image',
     shareHow: 'Free · no sign-up · compressed link #/?c=… Prefer QR if the link feels long.',
+    wishStyleLabel: 'Default message',
+    wishKen: 'Ken style',
+    wishClassic: 'Classic wish',
   },
   play: {
     loading: 'Warming up the workshop…',
@@ -181,6 +187,9 @@ const zh: Content = {
     qrHint: 'WhatsApp／相簿傳呢個 QR 最穩（唔使註冊、唔使短網址）。',
     saveQr: '儲存 QR 圖',
     shareHow: '免費 · 免註冊 · 壓縮 link #/?c=… 覺得長就傳 QR。',
+    wishStyleLabel: '預設祝福',
+    wishKen: 'Ken style',
+    wishClassic: '正路祝福',
   },
   play: {
     loading: '工作室整緊禮物⋯⋯',

@@ -24,13 +24,44 @@ export const MESSAGE_MAX = 300
 export const LS_KEY = 'ken-xmas.managed-cards.v1'
 export const LOCALES: Locale[] = ['en', 'zh-Hant']
 
-const DEFAULT_WISH_EN =
+/** Two default templates: Ken voice vs classic warm wish. */
+export type WishStyle = 'ken' | 'classic'
+
+const WISH_KEN_EN =
   'Merry Christmas.\nLie flat. Less hustle, more freebies, less noise in the head.\nMay luck drop on the couch, mental load stay light, and lying flat count as a valid life skill this season.'
-const DEFAULT_WISH_ZH =
+const WISH_KEN_ZH =
   '聖誕快樂。\n今年主打躺平：少做啲、收多啲，禮物自己跌落嚟；腦入面少啲內耗。\n祝你躺平、不勞而獲，精神健康——聖誕呢排，輕鬆啲就得。'
 
-export function defaultWish(locale: Locale): string {
-  return locale === 'zh-Hant' ? DEFAULT_WISH_ZH : DEFAULT_WISH_EN
+const WISH_CLASSIC_EN =
+  'Merry Christmas.\nWishing you warmth, good rest, and people who make the season feel light.\nMay this winter keep you safe, and the year ahead treat you kindly.'
+const WISH_CLASSIC_ZH =
+  '聖誕快樂。\n願你呢個冬天被溫暖接住，有得休息，身邊有人令你心安。\n祝身心健康、日子順利，新一年平平安安、輕輕鬆鬆。'
+
+const TITLE_KEN_EN = 'Merry Christmas — lie flat'
+const TITLE_KEN_ZH = '聖誕快樂 · 躺平'
+const TITLE_CLASSIC_EN = 'Merry Christmas!'
+const TITLE_CLASSIC_ZH = '聖誕快樂！'
+
+export function defaultWish(locale: Locale, style: WishStyle = 'ken'): string {
+  if (style === 'classic') return locale === 'zh-Hant' ? WISH_CLASSIC_ZH : WISH_CLASSIC_EN
+  return locale === 'zh-Hant' ? WISH_KEN_ZH : WISH_KEN_EN
+}
+
+export function defaultTitle(locale: Locale, style: WishStyle = 'ken'): string {
+  if (style === 'classic') return locale === 'zh-Hant' ? TITLE_CLASSIC_ZH : TITLE_CLASSIC_EN
+  return locale === 'zh-Hant' ? TITLE_KEN_ZH : TITLE_KEN_EN
+}
+
+export function allDefaultWishes(locale: Locale): string[] {
+  return [defaultWish(locale, 'ken'), defaultWish(locale, 'classic')]
+}
+
+export function allDefaultTitles(locale: Locale): string[] {
+  return [
+    defaultTitle(locale, 'ken'),
+    defaultTitle(locale, 'classic'),
+    locale === 'zh-Hant' ? '聖誕快樂 · 不勞而獲' : 'Merry Christmas — free loot',
+  ]
 }
 
 function scrub(input: string | undefined, max: number, keepNewline: boolean): string | undefined {
@@ -59,15 +90,14 @@ export function normalizeCard(raw: Partial<CardData> & { locale?: string }): Car
 }
 
 export function isDefaultCard(card: CardData, locale: Locale): boolean {
-  const wish = defaultWish(locale)
+  const wishes = allDefaultWishes(locale)
+  const titles = allDefaultTitles(locale)
+  const msg = card.message ?? defaultWish(locale, 'ken')
   return (
     !card.to &&
     !card.from &&
-    (!card.title ||
-      card.title === (locale === 'zh-Hant' ? '聖誕快樂 · 躺平' : 'Merry Christmas — lie flat') ||
-      card.title === (locale === 'zh-Hant' ? '聖誕快樂 · 不勞而獲' : 'Merry Christmas — free loot') ||
-      card.title === (locale === 'zh-Hant' ? '聖誕快樂！' : 'Merry Christmas!')) &&
-    (card.message ?? wish) === wish
+    (!card.title || titles.includes(card.title)) &&
+    wishes.includes(msg)
   )
 }
 

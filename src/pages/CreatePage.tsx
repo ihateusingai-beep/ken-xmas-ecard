@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AppBar } from '../components/AppBar'
 import { CardFace } from '../components/CardFace'
 import {
+  allDefaultTitles,
+  allDefaultWishes,
   cardToShareUrl,
+  defaultTitle,
   defaultWish,
   loadManaged,
   normalizeCard,
@@ -13,6 +16,7 @@ import {
   shareBaseUrl,
   shareOrCopy,
   type ManagedCard,
+  type WishStyle,
 } from '../lib/card'
 import { messageHint } from '../lib/i18n'
 import { useLocale } from '../lib/locale'
@@ -25,13 +29,17 @@ export function CreatePage() {
   const audio = useAudio()
   const nav = useNavigate()
   const c = content.create
-  const wishDefault = defaultWish(locale)
+
+  const [wishStyle, setWishStyle] = useState<WishStyle>('ken')
+  const wishDefault = defaultWish(locale, wishStyle)
+  const titleDefault = defaultTitle(locale, wishStyle)
 
   const [title, setTitle] = useState('')
   const [to, setTo] = useState('')
   const [from, setFrom] = useState('')
-  const [message, setMessage] = useState(wishDefault)
+  const [message, setMessage] = useState(() => defaultWish(locale, 'ken'))
   const [touchedMsg, setTouchedMsg] = useState(false)
+  const [touchedTitle, setTouchedTitle] = useState(false)
   const [readyUrl, setReadyUrl] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -39,24 +47,58 @@ export function CreatePage() {
   const [recent, setRecent] = useState<ManagedCard[]>(() => loadManaged())
   const [preview, setPreview] = useState(false)
 
+  // Locale change: refresh defaults if still on a stock template
+  useEffect(() => {
+    const stock = allDefaultWishes(locale)
+    if (!touchedMsg || stock.includes(message)) {
+      setMessage(defaultWish(locale, wishStyle))
+      setTouchedMsg(false)
+    }
+    const stockT = allDefaultTitles(locale)
+    if (!touchedTitle || !title || stockT.includes(title)) {
+      setTitle('')
+      setTouchedTitle(false)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale])
+
+  const applyWishStyle = (style: WishStyle) => {
+    setWishStyle(style)
+    const next = defaultWish(locale, style)
+    // Always swap if still on any default, or never custom-edited
+    if (!touchedMsg || allDefaultWishes(locale).includes(message)) {
+      setMessage(next)
+      setTouchedMsg(false)
+    }
+    if (!touchedTitle || !title || allDefaultTitles(locale).includes(title)) {
+      setTitle('')
+      setTouchedTitle(false)
+    }
+  }
+
   const liveMessage = touchedMsg ? message : wishDefault
+  const liveTitle = touchedTitle ? title : ''
 
   const card = useMemo(
     () =>
       normalizeCard({
-        title: title || undefined,
+        title: liveTitle || undefined,
         to: to || undefined,
         from: from || undefined,
         message: liveMessage,
         locale,
       }),
-    [title, to, from, liveMessage, locale],
+    [liveTitle, to, from, liveMessage, locale],
   )
 
   const sealedCard = useMemo(() => {
     if (!readyUrl) return null
-    return normalizeCard({ ...card, message: card.message || wishDefault })
-  }, [readyUrl, card, wishDefault])
+    return normalizeCard({
+      ...card,
+      message: card.message || wishDefault,
+      title: card.title || titleDefault,
+    })
+  }, [readyUrl, card, wishDefault, titleDefault])
 
   const seal = () => {
     audio.unlock()
@@ -67,7 +109,7 @@ export function CreatePage() {
       const final = normalizeCard({
         ...card,
         message: card.message || wishDefault,
-        title: card.title || content.play.defaultTitle,
+        title: card.title || titleDefault,
       })
       const url = cardToShareUrl(shareBaseUrl(), final)
       setReadyUrl(url)
@@ -93,7 +135,6 @@ export function CreatePage() {
     else if (r === 'shared') setFeedback(locale === 'zh-Hant' ? '已分享。' : 'Shared.')
   }
 
-  /** Pure clipboard — never open share sheet (old path reused shareOrCopy). */
   const copyOnly = async () => {
     if (!readyUrl) return
     try {
@@ -182,16 +223,39 @@ export function CreatePage() {
               seal()
             }}
           >
+            <div className="wish-style" role="group" aria-label={c.wishStyleLabel}>
+              <span className="wish-style-label">{c.wishStyleLabel}</span>
+              <div className="lang-toggle wish-toggle">
+                <button
+                  type="button"
+                  className={wishStyle === 'ken' ? 'active' : ''}
+                  onClick={() => applyWishStyle('ken')}
+                >
+                  {c.wishKen}
+                </button>
+                <button
+                  type="button"
+                  className={wishStyle === 'classic' ? 'active' : ''}
+                  onClick={() => applyWishStyle('classic')}
+                >
+                  {c.wishClassic}
+                </button>
+              </div>
+            </div>
+
             <CardFace
               card={card}
               fields={{
                 editable: true,
                 disabled: busy,
-                title,
+                title: liveTitle,
                 to,
                 from,
                 message: liveMessage,
-                onTitle: setTitle,
+                onTitle: (v) => {
+                  setTouchedTitle(true)
+                  setTitle(v)
+                },
                 onTo: setTo,
                 onFrom: setFrom,
                 onMessage: (v) => {
@@ -227,7 +291,7 @@ export function CreatePage() {
               card={normalizeCard({
                 ...card,
                 message: card.message || wishDefault,
-                title: card.title || content.play.defaultTitle,
+                title: card.title || titleDefault,
               })}
             />
             <div className="row" style={{ marginTop: '0.75rem' }}>
@@ -255,7 +319,7 @@ export function CreatePage() {
               <div className="recent-list">
                 {recent.map((item) => (
                   <article key={item.id} className="recent-item">
-                    <strong>{item.card.to || item.card.title || content.play.defaultTitle}</strong>
+                    <strong>{item.card.to || item.card.title || titleDefault}</strong>
                     <span className="privacy">{new Date(item.createdAt).toLocaleString()}</span>
                     <div className="row">
                       <a className="btn" href={item.url}>

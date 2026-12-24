@@ -640,6 +640,27 @@ a.btn {
   color: var(--ink);
 }
 
+.wish-style {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  margin-bottom: 0.75rem;
+}
+
+.wish-style-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wish-toggle button {
+  min-width: 5.5rem;
+}
+
 .loading-boot {
   min-height: 100dvh;
   display: grid;

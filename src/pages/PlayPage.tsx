@@ -7,6 +7,7 @@ import { CoachOverlay, markCoachSeen, useCoachGate } from '../components/CoachOv
 import { StaticCardFallback } from '../components/StaticCardFallback'
 import {
   cardFromSearch,
+  defaultTitle,
   defaultWish,
   normalizeCard,
   type CardData,
@@ -63,13 +64,13 @@ export function PlayPage() {
     if (fromUrl) {
       return normalizeCard({
         ...fromUrl,
-        message: fromUrl.message || defaultWish(fromUrl.locale),
-        title: fromUrl.title || (fromUrl.locale === 'zh-Hant' ? '聖誕快樂 · 躺平' : 'Merry Christmas — lie flat'),
+        message: fromUrl.message || defaultWish(fromUrl.locale, 'ken'),
+        title: fromUrl.title || defaultTitle(fromUrl.locale, 'ken'),
       })
     }
     return normalizeCard({
       locale,
-      message: defaultWish(locale),
+      message: defaultWish(locale, 'ken'),
       title: content.play.defaultTitle,
     })
   }, [locale, content.play.defaultTitle])
