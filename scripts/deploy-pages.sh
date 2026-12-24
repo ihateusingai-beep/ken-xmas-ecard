@@ -12,28 +12,26 @@ if [[ -z "${JS_REF}" || ! -f "dist/${JS_REF}" ]]; then
 fi
 
 WT="$(mktemp -d /tmp/ken-xmas-gh-pages.XXXXXX)"
-cleanup() { git worktree remove -f "$WT" 2>/dev/null || rm -rf "$WT"; }
+cleanup() { git -C "$ROOT" worktree remove -f "$WT" 2>/dev/null || rm -rf "$WT"; }
 trap cleanup EXIT
 git fetch origin gh-pages
 git worktree add -f "$WT" origin/gh-pages
 
-# Wipe tracked/untracked content then copy fresh dist (avoid stale index.html)
+# Wipe content but NEVER delete .git
 find "$WT" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
-cp -R dist/. "$WT"/
+cp -a dist/. "$WT"/
 touch "$WT/.nojekyll"
 
 LIVE_JS=$(rg -o 'assets/index-[A-Za-z0-9_-]+\.js' "$WT/index.html" | head -1 || true)
 if [[ -z "${LIVE_JS}" || ! -f "$WT/${LIVE_JS}" ]]; then
   echo "ERROR: worktree index.html broken ref: ${LIVE_JS:-none}" >&2
-  ls -la "$WT/assets" | head -20 >&2
+  ls -la "$WT/assets" 2>/dev/null | head -20 >&2 || true
   exit 1
 fi
 echo "OK deploy bundle: ${LIVE_JS}"
 
 MSG="deploy: $(git rev-parse --short HEAD) $(git log -1 --pretty=%s)"
 git -C "$WT" add -A
-# ensure removals staged
-git -C "$WT" add -u
 if git -C "$WT" diff --cached --quiet; then
   echo "gh-pages already up to date"
   exit 0
