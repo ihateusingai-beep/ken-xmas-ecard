@@ -25,9 +25,9 @@ export const LS_KEY = 'ken-xmas.managed-cards.v1'
 export const LOCALES: Locale[] = ['en', 'zh-Hant']
 
 const DEFAULT_WISH_EN =
-  'Merry Christmas. May this winter keep you warm, lit from within, and gently understood.'
+  'Merry Christmas.\nThis year\'s wish is simple: less grind, more gifts, fortune that shows up while you\'re horizontal.\nMay you get lucky without overtime — pure Christmas-grade unearned joy (legal edition).'
 const DEFAULT_WISH_ZH =
-  '聖誕快樂。願你今個冬天被溫柔接住，心有光、路有伴，小小被懂的感覺就是最好的禮物。'
+  '聖誕快樂。\n今年願望好簡單：少做多收、躺住都有禮物，努力嗰截交俾運氣。\n願你不勞而獲——至少聖誕呢日，合法版。'
 
 export function defaultWish(locale: Locale): string {
   return locale === 'zh-Hant' ? DEFAULT_WISH_ZH : DEFAULT_WISH_EN
@@ -63,7 +63,9 @@ export function isDefaultCard(card: CardData, locale: Locale): boolean {
   return (
     !card.to &&
     !card.from &&
-    (!card.title || card.title === (locale === 'zh-Hant' ? '聖誕快樂！' : 'Merry Christmas!')) &&
+    (!card.title ||
+      card.title === (locale === 'zh-Hant' ? '聖誕快樂 · 不勞而獲' : 'Merry Christmas — free loot') ||
+      card.title === (locale === 'zh-Hant' ? '聖誕快樂！' : 'Merry Christmas!')) &&
     (card.message ?? wish) === wish
   )
 }

@@ -64,7 +64,7 @@ export function PlayPage() {
       return normalizeCard({
         ...fromUrl,
         message: fromUrl.message || defaultWish(fromUrl.locale),
-        title: fromUrl.title || (fromUrl.locale === 'zh-Hant' ? '聖誕快樂！' : 'Merry Christmas!'),
+        title: fromUrl.title || (fromUrl.locale === 'zh-Hant' ? '聖誕快樂 · 不勞而獲' : 'Merry Christmas — free loot'),
       })
     }
     return normalizeCard({
