@@ -1,0 +1,276 @@
+import { useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { AppBar } from '../components/AppBar'
+import { CardFace } from '../components/CardFace'
+import {
+  cardToShareUrl,
+  defaultWish,
+  loadManaged,
+  normalizeCard,
+  openPathFromShareUrl,
+  removeManaged,
+  saveManaged,
+  shareBaseUrl,
+  shareOrCopy,
+  type ManagedCard,
+} from '../lib/card'
+import { messageHint } from '../lib/i18n'
+import { useLocale } from '../lib/locale'
+import { ShareQr } from '../components/ShareQr'
+
+export function CreatePage() {
+  const { locale, setLocale, content } = useLocale()
+  const nav = useNavigate()
+  const c = content.create
+  const wishDefault = defaultWish(locale)
+
+  const [title, setTitle] = useState('')
+  const [to, setTo] = useState('')
+  const [from, setFrom] = useState('')
+  const [message, setMessage] = useState(wishDefault)
+  const [touchedMsg, setTouchedMsg] = useState(false)
+  const [readyUrl, setReadyUrl] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [showRecent, setShowRecent] = useState(false)
+  const [recent, setRecent] = useState<ManagedCard[]>(() => loadManaged())
+  const [preview, setPreview] = useState(false)
+
+  const liveMessage = touchedMsg ? message : wishDefault
+
+  const card = useMemo(
+    () =>
+      normalizeCard({
+        title: title || undefined,
+        to: to || undefined,
+        from: from || undefined,
+        message: liveMessage,
+        locale,
+      }),
+    [title, to, from, liveMessage, locale],
+  )
+
+  const sealedCard = useMemo(() => {
+    if (!readyUrl) return null
+    return normalizeCard({ ...card, message: card.message || wishDefault })
+  }, [readyUrl, card, wishDefault])
+
+  const seal = () => {
+    setBusy(true)
+    setFeedback(null)
+    try {
+      const final = normalizeCard({
+        ...card,
+        message: card.message || wishDefault,
+        title: card.title || content.play.defaultTitle,
+      })
+      const url = cardToShareUrl(shareBaseUrl(), final)
+      setReadyUrl(url)
+      setRecent(saveManaged(final, url))
+      setFeedback(null)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const share = async () => {
+    if (!readyUrl) return
+    setBusy(true)
+    const r = await shareOrCopy({
+      title: content.brand,
+      text: c.shareText,
+      url: readyUrl,
+    })
+    setBusy(false)
+    if (r === 'copied') setFeedback(c.copied)
+    else if (r === 'failed') setFeedback('Share failed')
+    else if (r === 'shared') setFeedback(c.copied.replace('copied', 'shared').replace('已複製', '已分享'))
+  }
+
+  const copyOnly = async () => {
+    if (!readyUrl) return
+    const r = await shareOrCopy({ title: content.brand, text: c.shareText, url: readyUrl })
+    if (r === 'copied' || r === 'shared') setFeedback(c.copied)
+    else setFeedback('Copy failed')
+  }
+
+  return (
+    <div className="app-shell">
+      <AppBar
+        left={
+          <button className="icon-btn" type="button" aria-label={c.back} onClick={() => nav('/')}>
+            ←
+          </button>
+        }
+        right={
+          <>
+            <button className="icon-btn" type="button" aria-label={c.recent} onClick={() => setShowRecent(true)}>
+              ≡
+            </button>
+            <div className="lang-toggle" aria-label={content.settings.language}>
+              <button type="button" className={locale === 'en' ? 'active' : ''} onClick={() => setLocale('en')}>
+                EN
+              </button>
+              <button
+                type="button"
+                className={locale === 'zh-Hant' ? 'active' : ''}
+                onClick={() => setLocale('zh-Hant')}
+              >
+                中
+              </button>
+            </div>
+          </>
+        }
+      />
+
+      <main className="workshop">
+        <div className="station-intro">
+          <h1>{c.title}</h1>
+          {!readyUrl && <p>{c.description}</p>}
+        </div>
+
+        {readyUrl && sealedCard ? (
+          <>
+            <CardFace card={sealedCard} sealed />
+            <div className="station-actions">
+              <h2 style={{ margin: 0, fontFamily: 'var(--font-hand)', fontSize: '1.6rem' }}>{c.readyTitle}</h2>
+              <ShareQr url={readyUrl} label={c.qrHint} saveLabel={c.saveQr} />
+              <button className="btn btn-gold" type="button" disabled={busy} onClick={() => void share()}>
+                {busy ? c.sharing : c.share}
+              </button>
+              <div className="row">
+                <button className="btn btn-ghost" type="button" onClick={() => void copyOnly()}>
+                  {c.copy}
+                </button>
+                <button
+                  className="btn btn-ghost"
+                  type="button"
+                  onClick={() => {
+                    setReadyUrl(null)
+                    setFeedback(null)
+                  }}
+                >
+                  {c.editAgain}
+                </button>
+                <Link className="btn btn-ghost" to={openPathFromShareUrl(readyUrl)}>
+                  {c.open}
+                </Link>
+              </div>
+              {feedback && <p className="feedback">{feedback}</p>}
+              <p className="privacy" style={{ wordBreak: 'break-all' }}>
+                {readyUrl}
+              </p>
+              <p className="privacy">{c.shareHow}</p>
+            </div>
+          </>
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              seal()
+            }}
+          >
+            <CardFace
+              card={card}
+              fields={{
+                editable: true,
+                disabled: busy,
+                title,
+                to,
+                from,
+                message: liveMessage,
+                onTitle: setTitle,
+                onTo: setTo,
+                onFrom: setFrom,
+                onMessage: (v) => {
+                  setTouchedMsg(true)
+                  setMessage(v)
+                },
+              }}
+            />
+            <p className="privacy" style={{ marginTop: '0.5rem' }}>
+              {messageHint(locale)}
+            </p>
+            <div className="station-actions" style={{ marginTop: '1rem' }}>
+              <div className="row">
+                <button className="btn btn-gold" type="submit" disabled={busy}>
+                  {busy ? c.sealing : c.seal}
+                </button>
+                <button className="btn btn-ghost" type="button" onClick={() => setPreview(true)}>
+                  {c.preview}
+                </button>
+              </div>
+              <p className="privacy">{c.privacy}</p>
+            </div>
+          </form>
+        )}
+      </main>
+
+      {preview && (
+        <div className="letter-overlay" role="dialog" aria-modal="true">
+          <div className="letter-sheet">
+            <CardFace
+              card={normalizeCard({
+                ...card,
+                message: card.message || wishDefault,
+                title: card.title || content.play.defaultTitle,
+              })}
+            />
+            <div className="row" style={{ marginTop: '0.75rem' }}>
+              <button className="btn" type="button" onClick={() => setPreview(false)}>
+                {content.settings.close}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showRecent && (
+        <div className="modal" role="dialog" aria-modal="true">
+          <div className="modal-panel">
+            <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+              <h2>{c.recent}</h2>
+              <button className="icon-btn" type="button" onClick={() => setShowRecent(false)}>
+                ✕
+              </button>
+            </div>
+            {recent.length === 0 ? (
+              <p className="privacy">{c.emptyRecent}</p>
+            ) : (
+              <div className="recent-list">
+                {recent.map((item) => (
+                  <article key={item.id} className="recent-item">
+                    <strong>{item.card.to || item.card.title || content.play.defaultTitle}</strong>
+                    <span className="privacy">{new Date(item.createdAt).toLocaleString()}</span>
+                    <div className="row">
+                      <a className="btn" href={item.url}>
+                        {c.open}
+                      </a>
+                      <button
+                        className="btn btn-ghost"
+                        type="button"
+                        onClick={async () => {
+                          await navigator.clipboard?.writeText(item.url)
+                          setFeedback(c.copied)
+                        }}
+                      >
+                        {c.copy}
+                      </button>
+                      <button
+                        className="btn btn-danger"
+                        type="button"
+                        onClick={() => setRecent(removeManaged(item.id))}
+                      >
+                        {c.delete}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
