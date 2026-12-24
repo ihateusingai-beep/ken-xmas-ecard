@@ -153,7 +153,7 @@ const en: Content = {
     music: 'Christmas music',
     sfx: 'Sound effects',
     credits:
-      'BGM: “Happy synths loop with slight christmas feeling” by 3xBlast (CC0 · OpenGameArt). Short cues: original library trims. Tiny mecha accents only.',
+      'BGM: Atlas Audio “Merry Christmas” (user pack). Short cues: original library trims. Tiny mecha accents only.',
     disclaimer: 'Personal experimental project · not a commercial product · not affiliated with any brand.',
   },
 }
@@ -232,7 +232,7 @@ const zh: Content = {
     music: '聖誕音樂',
     sfx: '音效',
     credits:
-      'BGM：3xBlast「Happy synths loop…」（CC0 · OpenGameArt）。短音效：自有庫裁剪。機甲只作氣氛點綴。',
+      'BGM：Atlas Audio「Merry Christmas」（你提供）。短音效：自有庫裁剪。機甲只作氣氛點綴。',
     disclaimer: '個人實驗作品 · 唔係商業產品 · 同任何品牌無關。',
   },
 }

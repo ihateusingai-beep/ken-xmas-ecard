@@ -34,7 +34,7 @@ Legacy plain query still decoded when present.
 ## Audio credits
 
 See `public/audio/CREDITS.txt`  
-BGM: “Happy synths loop with slight christmas feeling” by 3xBlast (CC0 · OpenGameArt).
+BGM: Atlas Audio “Merry Christmas” (user-provided).
 
 ## License
 
