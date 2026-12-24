@@ -1,6 +1,6 @@
 BGM: “Merry Christmas” (atlasaudio-merry-christmas-617590)
 Source: Atlas Audio · user-provided download
-Encoded for web: mono 32 kbps · ~32s · ~125KB MP3
+File: original MP3 as downloaded (no re-encode) · ~47s · 256 kbps stereo
 
 SFX: short trims from Ken local library (original generated assets).
 Mecha elements are visual/audio accents only — Christmas remains primary.

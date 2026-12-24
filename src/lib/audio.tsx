@@ -11,8 +11,8 @@ import {
 } from 'react'
 import { publicUrl } from './asset'
 
-const LS_MUSIC = 'ken-xmas.music'
-const LS_SFX = 'ken-xmas.sfx'
+const LS_MUSIC = 'ken-xmas.music.v2'
+const LS_SFX = 'ken-xmas.sfx.v2'
 
 type AudioApi = {
   musicOn: boolean
