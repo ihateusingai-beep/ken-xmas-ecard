@@ -1,4 +1,5 @@
 import type { CardData } from '../lib/card'
+import { MESSAGE_MAX, NAME_MAX, TITLE_MAX } from '../lib/card'
 import { publicUrl } from '../lib/asset'
 import { useLocale } from '../lib/locale'
 
@@ -18,10 +19,11 @@ type FieldHandlers = {
 type Props = {
   card: CardData
   sealed?: boolean
+  ceremonial?: boolean
   fields?: FieldHandlers
 }
 
-export function CardFace({ card, sealed = false, fields }: Props) {
+export function CardFace({ card, sealed = false, ceremonial = false, fields }: Props) {
   const { content } = useLocale()
   const editable = !!fields?.editable
   const c = content.create
@@ -32,9 +34,13 @@ export function CardFace({ card, sealed = false, fields }: Props) {
   const from = fields?.from ?? card.from ?? ''
 
   return (
-    <div className={`card-face${sealed ? ' sealed' : ''}`}>
+    <div
+      className={`card-face${sealed ? ' sealed' : ''}${ceremonial ? ' ceremonial' : ''}`}
+    >
       {sealed && <span className="sealed-stamp">SEALED</span>}
-      <img className="card-mark" src={publicUrl('icon.jpg')} alt="" width={42} height={42} />
+      {!ceremonial && (
+        <img className="card-mark" src={publicUrl('icon.jpg')} alt="" width={42} height={42} />
+      )}
 
       {editable ? (
         <>
@@ -44,7 +50,7 @@ export function CardFace({ card, sealed = false, fields }: Props) {
             </label>
             <input
               id="card-to"
-              maxLength={48}
+              maxLength={NAME_MAX}
               placeholder={c.toPlaceholder}
               value={to}
               disabled={fields?.disabled}
@@ -55,7 +61,7 @@ export function CardFace({ card, sealed = false, fields }: Props) {
             <label htmlFor="card-title">{c.titleLabel}</label>
             <input
               id="card-title"
-              maxLength={48}
+              maxLength={TITLE_MAX}
               placeholder={content.play.defaultTitle}
               value={fields?.title ?? ''}
               disabled={fields?.disabled}
@@ -66,15 +72,15 @@ export function CardFace({ card, sealed = false, fields }: Props) {
             <label htmlFor="card-msg">{c.messageLabel}</label>
             <textarea
               id="card-msg"
-              maxLength={180}
-              rows={4}
+              maxLength={MESSAGE_MAX}
+              rows={5}
               placeholder={c.messagePlaceholder}
               value={message}
               disabled={fields?.disabled}
               onChange={(e) => fields?.onMessage?.(e.target.value)}
             />
             <span className="letter-count">
-              {Array.from(message).length} / 180
+              {Array.from(message).length} / {MESSAGE_MAX}
             </span>
           </div>
           <div className="field">
@@ -83,7 +89,7 @@ export function CardFace({ card, sealed = false, fields }: Props) {
             </label>
             <input
               id="card-from"
-              maxLength={48}
+              maxLength={NAME_MAX}
               placeholder={c.fromPlaceholder}
               value={from}
               disabled={fields?.disabled}
@@ -93,12 +99,14 @@ export function CardFace({ card, sealed = false, fields }: Props) {
         </>
       ) : (
         <>
-          <div className="letter-addressee">{to}</div>
+          {to ? (
+            <div className="letter-addressee">
+              {content.create.toLabel} · {to}
+            </div>
+          ) : null}
           <h2 className="letter-title">{title}</h2>
           <div className="card-wish">{message}</div>
-          <div className="letter-signature">
-            {from ? content.play.from(from) : ''}
-          </div>
+          <div className="letter-signature">{from ? content.play.from(from) : ''}</div>
         </>
       )}
     </div>

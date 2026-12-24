@@ -48,6 +48,18 @@ export type Content = {
     reread: string
     from: (name: string) => string
     defaultTitle: string
+    skipToLetter: string
+    letterKicker: string
+    fallbackTitle: string
+    fallbackBody: string
+    coach: {
+      title: string
+      step1: string
+      step2: string
+      step3: string
+      gotIt: string
+      hint: string
+    }
   }
   settings: {
     title: string
@@ -58,6 +70,7 @@ export type Content = {
     music: string
     sfx: string
     credits: string
+    disclaimer: string
   }
 }
 
@@ -93,21 +106,33 @@ const en: Content = {
     shareText: 'A private Christmas surprise is waiting for you.',
     qrHint: 'Scan this QR (best for WhatsApp / AirDrop photo). No account needed.',
     saveQr: 'Save QR image',
-    shareHow: 'Free · no sign-up · link is the card (compressed). Prefer QR if the link feels long.',
+    shareHow: 'Free · no sign-up · compressed link #/?c=… Prefer QR if the link feels long.',
   },
   play: {
     loading: 'Warming up the workshop…',
-    instruction: 'Drag the helper left & right · or hold ← → / A D',
+    instruction: 'Drag the little helper left & right · or hold ← → / A D',
     giftReady: 'Tap a gift',
     letterReady: 'Open the sealed letter',
     openLetter: 'Open letter',
-    badge: 'Shake charge',
+    badge: 'Gift charge',
     replay: 'Start over',
     createOwn: 'Write a new card',
     tuck: 'Tuck letter away',
     reread: 'Read letter again',
     from: (name) => `With love, ${name}`,
     defaultTitle: 'Merry Christmas!',
+    skipToLetter: 'Open letter now',
+    letterKicker: 'A letter for you',
+    fallbackTitle: 'Your Christmas letter is ready',
+    fallbackBody: 'This device skipped the 3D workshop. You can still open the letter.',
+    coach: {
+      title: 'How to open the surprise',
+      step1: 'The red helper in the middle is yours — drag it left & right.',
+      step2: 'Gifts drop as you move. Look for the gold letter.',
+      step3: 'Tap the gold letter (or “Open letter”) to read the wish.',
+      gotIt: 'Got it — let’s play',
+      hint: 'You can skip straight to the letter anytime.',
+    },
   },
   settings: {
     title: 'Settings',
@@ -118,7 +143,8 @@ const en: Content = {
     music: 'Christmas music',
     sfx: 'Sound effects',
     credits:
-      'BGM: “Happy synths loop with slight christmas feeling” by 3xBlast (CC0 · OpenGameArt). Short cues: original Ken library trims. Gundam cues are accent-only.',
+      'BGM: “Happy synths loop with slight christmas feeling” by 3xBlast (CC0 · OpenGameArt). Short cues: original library trims. Tiny mecha accents only.',
+    disclaimer: 'Personal experimental project · not a commercial product · not affiliated with any brand.',
   },
 }
 
@@ -154,21 +180,33 @@ const zh: Content = {
     shareText: '有一份私人聖誕驚喜正在等你打開。',
     qrHint: '用 WhatsApp／相簿傳呢個 QR 最穩（免註冊、免短網址）。',
     saveQr: '儲存 QR 圖片',
-    shareHow: '全免費 · 免註冊 · 壓縮連結即內容。覺得 link 長就傳 QR。',
+    shareHow: '全免費 · 免註冊 · 壓縮連結 #/?c=… 覺得 link 長就傳 QR。',
   },
   play: {
     loading: '工作室正在準備禮物⋯⋯',
-    instruction: '左右拖小幫手掉禮物 · 或按住 ← → / A D',
+    instruction: '左右拖中間嘅小幫手掉禮物 · 或按住 ← → / A D',
     giftReady: '點禮物',
     letterReady: '拆開密封信',
     openLetter: '打開聖誕信',
-    badge: '搖晃蓄力',
+    badge: '禮物蓄力',
     replay: '重新開始',
     createOwn: '寫一張新卡',
     tuck: '收起信',
     reread: '再讀一次',
     from: (name) => `來自 ${name} 的祝福`,
     defaultTitle: '聖誕快樂！',
+    skipToLetter: '直接開信',
+    letterKicker: '有一封信給你',
+    fallbackTitle: '你的聖誕信已準備好',
+    fallbackBody: '此裝置略過 3D 工房，仍可直接開信閱讀祝福。',
+    coach: {
+      title: '點樣打開驚喜',
+      step1: '畫面中間紅色小幫手係你嘅——左右拖佢。',
+      step2: '郁動就會掉禮物；留意金色嘅信。',
+      step3: '撳金色信（或「打開聖誕信」）睇祝福。',
+      gotIt: '明白，開始',
+      hint: '隨時可以「直接開信」。',
+    },
   },
   settings: {
     title: '設定',
@@ -179,7 +217,8 @@ const zh: Content = {
     music: '聖誕音樂',
     sfx: '音效',
     credits:
-      'BGM：3xBlast「Happy synths loop…」（CC0 · OpenGameArt）。短音效：Ken 自有庫裁剪。高達只作氣氛點綴。',
+      'BGM：3xBlast「Happy synths loop…」（CC0 · OpenGameArt）。短音效：自有庫裁剪。機甲只作氣氛點綴。',
+    disclaimer: '個人實驗作品 · 非商業產品 · 與任何品牌無關。',
   },
 }
 

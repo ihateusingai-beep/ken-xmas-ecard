@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AppBar } from '../components/AppBar'
 import { AudioToggles } from '../components/AudioToggles'
 import { CardFace } from '../components/CardFace'
+import { CoachOverlay, markCoachSeen, useCoachGate } from '../components/CoachOverlay'
+import { StaticCardFallback } from '../components/StaticCardFallback'
 import {
   cardFromSearch,
   defaultWish,
@@ -11,19 +13,50 @@ import {
 } from '../lib/card'
 import { useAudio } from '../lib/audio'
 import { useLocale } from '../lib/locale'
-import { PlayScene, type Gift } from '../scene/PlayScene'
+import type { Gift } from '../scene/PlayScene'
+
+const PlayScene = lazy(() =>
+  import('../scene/PlayScene').then((m) => ({ default: m.PlayScene })),
+)
 
 type Phase = 'boot' | 'play' | 'letter'
+
+function canUseWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas')
+    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+class ErrorBoundary extends Component<{ children: ReactNode; onError: () => void }, { err: boolean }> {
+  state = { err: false }
+  static getDerivedStateFromError() {
+    return { err: true }
+  }
+  componentDidCatch(_e: Error, _i: ErrorInfo) {
+    this.props.onError()
+  }
+  render() {
+    if (this.state.err) return null
+    return this.props.children
+  }
+}
 
 export function PlayPage() {
   const { locale, setLocale, content } = useLocale()
   const audio = useAudio()
+  const { showCoach, dismissCoach } = useCoachGate()
   const [runId, setRunId] = useState(0)
   const [phase, setPhase] = useState<Phase>('boot')
   const [charge, setCharge] = useState(0)
   const [gifts, setGifts] = useState<Gift[]>([])
   const [letterOpen, setLetterOpen] = useState(false)
   const [letterFound, setLetterFound] = useState(false)
+  const [webgl, setWebgl] = useState(true)
+  const [sceneError, setSceneError] = useState(false)
+  const [letterReveal, setLetterReveal] = useState(false)
 
   const card: CardData = useMemo(() => {
     const fromUrl = cardFromSearch(window.location.href)
@@ -42,11 +75,14 @@ export function PlayPage() {
   }, [locale, content.play.defaultTitle])
 
   useEffect(() => {
-    const t = window.setTimeout(() => setPhase('play'), 700)
-    return () => window.clearTimeout(t)
+    setWebgl(canUseWebGL())
   }, [])
 
-  // if URL has explicit locale, prefer it once
+  useEffect(() => {
+    const t = window.setTimeout(() => setPhase('play'), 500)
+    return () => window.clearTimeout(t)
+  }, [runId])
+
   useEffect(() => {
     const fromUrl = cardFromSearch(window.location.href)
     if (fromUrl?.locale && fromUrl.locale !== locale) setLocale(fromUrl.locale)
@@ -61,32 +97,39 @@ export function PlayPage() {
     if (g.kind === 'letter') setLetterFound(true)
   }, [])
 
-  const onOpenGift = useCallback((g: Gift) => {
-    setGifts((prev) => prev.filter((x) => x.id !== g.id))
-    if (g.kind === 'letter') {
-      audio.unlock()
-      audio.playLetter()
-      setLetterOpen(true)
-      setPhase('letter')
-    }
-  }, [audio])
-
-  const openLetter = () => {
+  const openLetter = useCallback(() => {
     audio.unlock()
     audio.playLetter()
+    markCoachSeen()
+    dismissCoach()
+    setLetterReveal(false)
     setLetterOpen(true)
     setPhase('letter')
-  }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setLetterReveal(true))
+    })
+  }, [audio, dismissCoach])
+
+  const onOpenGift = useCallback(
+    (g: Gift) => {
+      setGifts((prev) => prev.filter((x) => x.id !== g.id))
+      if (g.kind === 'letter') openLetter()
+    },
+    [openLetter],
+  )
 
   const replay = () => {
     setGifts([])
     setCharge(0)
     setLetterOpen(false)
     setLetterFound(false)
+    setLetterReveal(false)
+    setSceneError(false)
     setRunId((n) => n + 1)
     setPhase('boot')
-    window.setTimeout(() => setPhase('play'), 500)
   }
+
+  const use3d = webgl && !sceneError
 
   if (phase === 'boot') {
     return (
@@ -99,83 +142,111 @@ export function PlayPage() {
 
   return (
     <div className="play-root">
-      <PlayScene
-        key={runId}
-        charge={charge}
-        setCharge={setCharge}
-        gifts={gifts}
-        onSpawnGift={onSpawnGift}
-        onOpenGift={onOpenGift}
-        letterOpened={letterOpen}
-        enabled={phase === 'play' && !letterOpen}
-      />
+      {use3d ? (
+        <Suspense
+          fallback={
+            <div className="loading-boot">
+              <div className="spin" />
+              <div>{content.play.loading}</div>
+            </div>
+          }
+        >
+          <ErrorBoundary onError={() => setSceneError(true)}>
+            <PlayScene
+              key={runId}
+              charge={charge}
+              setCharge={setCharge}
+              gifts={gifts}
+              onSpawnGift={onSpawnGift}
+              onOpenGift={onOpenGift}
+              letterOpened={letterOpen}
+              enabled={phase === 'play' && !letterOpen && !showCoach}
+            />
+          </ErrorBoundary>
+        </Suspense>
+      ) : (
+        !letterOpen && <StaticCardFallback card={card} onOpenLetter={openLetter} />
+      )}
 
-      <div className="hud">
-        <div className="hud-top">
-          <AppBar
-            showBrandLink
-            right={
+      {use3d && (
+        <div className="hud">
+          <div className="hud-top">
+            <AppBar
+              showBrandLink
+              right={
+                <>
+                  <AudioToggles />
+                  <Link className="btn btn-ghost" to="/create" style={{ textDecoration: 'none' }}>
+                    {content.settings.createCard}
+                  </Link>
+                  <div className="lang-toggle">
+                    <button type="button" className={locale === 'en' ? 'active' : ''} onClick={() => setLocale('en')}>
+                      EN
+                    </button>
+                    <button
+                      type="button"
+                      className={locale === 'zh-Hant' ? 'active' : ''}
+                      onClick={() => setLocale('zh-Hant')}
+                    >
+                      中
+                    </button>
+                  </div>
+                </>
+              }
+            />
+          </div>
+
+          <div className="center-hint" style={{ pointerEvents: 'none' }}>
+            {!letterFound && !showCoach && (
               <>
-                <AudioToggles />
-                <Link className="btn btn-ghost" to="/create" style={{ textDecoration: 'none' }}>
-                  {content.settings.createCard}
-                </Link>
-                <div className="lang-toggle">
-                  <button type="button" className={locale === 'en' ? 'active' : ''} onClick={() => setLocale('en')}>
-                    EN
-                  </button>
-                  <button
-                    type="button"
-                    className={locale === 'zh-Hant' ? 'active' : ''}
-                    onClick={() => setLocale('zh-Hant')}
-                  >
-                    中
-                  </button>
+                <div className="pill" style={{ margin: '0 auto 0.5rem' }}>
+                  {content.play.badge}
+                </div>
+                <div>{content.play.instruction}</div>
+                <div className="charge hud-ticks" style={{ margin: '0.65rem auto 0' }}>
+                  <span style={{ width: `${Math.round(charge * 100)}%` }} />
                 </div>
               </>
-            }
-          />
-        </div>
+            )}
+            {letterFound && !letterOpen && <div>{content.play.letterReady}</div>}
+          </div>
 
-        <div className="center-hint" style={{ pointerEvents: 'none' }}>
-          {!letterFound && (
-            <>
-              <div className="pill" style={{ margin: '0 auto 0.5rem' }}>
-                {content.play.badge}
-              </div>
-              <div>{content.play.instruction}</div>
-              <div className="charge hud-ticks" style={{ margin: '0.65rem auto 0' }}>
-                <span style={{ width: `${Math.round(charge * 100)}%` }} />
-              </div>
-            </>
-          )}
-          {letterFound && !letterOpen && <div>{content.play.letterReady}</div>}
-        </div>
-
-        <div className="hud-bottom">
-          <div className="pill">{content.play.giftReady}</div>
-          {letterFound && !letterOpen && (
-            <button className="btn btn-gold" type="button" onClick={openLetter}>
-              {content.play.openLetter}
+          <div className="hud-bottom">
+            <div className="pill">{content.play.giftReady}</div>
+            {letterFound && !letterOpen && (
+              <button className="btn btn-gold" type="button" onClick={openLetter}>
+                {content.play.openLetter}
+              </button>
+            )}
+            <button className="btn btn-ghost" type="button" onClick={openLetter} style={{ marginLeft: 'auto' }}>
+              {content.play.skipToLetter}
             </button>
-          )}
+          </div>
         </div>
-      </div>
+      )}
+
+      <CoachOverlay
+        visible={showCoach && use3d && !letterOpen}
+        onDismiss={() => {
+          dismissCoach()
+          audio.unlock()
+        }}
+      />
 
       {letterOpen && (
-        <div className="letter-overlay" role="dialog" aria-modal="true">
-          <div className="letter-sheet">
-            <div className="pill" style={{ marginBottom: 10 }}>
-              {content.play.defaultTitle}
+        <div className={`letter-overlay${letterReveal ? ' reveal' : ''}`} role="dialog" aria-modal="true">
+          <div className={`letter-sheet ceremony${letterReveal ? ' in' : ''}`}>
+            <div className="wax-seal" aria-hidden>
+              ✶
             </div>
-            <CardFace card={card} />
-            <div className="row" style={{ marginTop: 12 }}>
-              <button className="btn btn-ghost" type="button" onClick={() => setLetterOpen(false)}>
-                {content.play.tuck}
-              </button>
-              <button className="btn" type="button" onClick={() => setLetterOpen(true)}>
-                {content.play.reread}
-              </button>
+            <p className="letter-kicker">{content.play.letterKicker}</p>
+            <CardFace card={card} ceremonial />
+            <div className="row letter-actions">
+              {use3d && (
+                <button className="btn btn-ghost" type="button" onClick={() => setLetterOpen(false)}>
+                  {content.play.tuck}
+                </button>
+              )}
               <button className="btn" type="button" onClick={replay}>
                 {content.play.replay}
               </button>
@@ -183,9 +254,8 @@ export function PlayPage() {
                 {content.play.createOwn}
               </Link>
             </div>
-            <p className="privacy credits" style={{ marginTop: 10 }}>
-              {content.settings.credits}
-            </p>
+            <p className="privacy credits">{content.settings.credits}</p>
+            <p className="privacy disclaimer">{content.settings.disclaimer}</p>
           </div>
         </div>
       )}

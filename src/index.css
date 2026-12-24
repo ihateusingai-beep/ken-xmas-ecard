@@ -564,3 +564,221 @@ a {
   max-width: 100%;
   height: auto !important;
 }
+
+/* —— Coach —— */
+.coach {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(30, 40, 55, 0.45);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+.coach-card {
+  width: min(380px, 100%);
+  background: #fffaf3;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 1.25rem 1.35rem 1.1rem;
+  box-shadow: var(--shadow);
+  text-align: center;
+  color: var(--ink);
+}
+.coach-figure {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+}
+.coach-helper {
+  width: 52px;
+  height: 64px;
+  border-radius: 14px 14px 10px 10px;
+  background: linear-gradient(180deg, #e879c7 0 18%, #c43c3c 18% 100%);
+  box-shadow: 0 0 0 2px rgba(232, 121, 199, 0.35), 0 10px 24px rgba(40, 30, 20, 0.12);
+  position: relative;
+}
+.coach-helper::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 40px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(232, 121, 199, 0.35);
+}
+.coach-arrows {
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  animation: nudge 1.2s ease-in-out infinite;
+}
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}
+.coach-steps {
+  text-align: left;
+  margin: 0.75rem 0 1rem;
+  padding-left: 1.2rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.coach-card h2 {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+}
+
+/* —— Letter ceremony —— */
+.letter-overlay {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.letter-overlay.reveal {
+  opacity: 1;
+}
+.letter-sheet.ceremony {
+  transform: translateY(18px) scale(0.96);
+  opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.45s ease;
+  position: relative;
+  padding-top: 0.5rem;
+}
+.letter-sheet.ceremony.in {
+  transform: none;
+  opacity: 1;
+}
+.wax-seal {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 0.35rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #e07070, #9b2c2c 70%);
+  color: #fff8f0;
+  font-size: 1.25rem;
+  box-shadow: 0 8px 20px rgba(155, 44, 44, 0.35);
+  animation: seal-pop 0.6s cubic-bezier(0.2, 1.4, 0.3, 1) 0.15s both;
+}
+@keyframes seal-pop {
+  from { transform: scale(0.4) rotate(-20deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+.letter-kicker {
+  text-align: center;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+}
+.card-face.ceremonial {
+  background: linear-gradient(165deg, #fffdf8 0%, #fff6ea 100%);
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  box-shadow: 0 20px 50px rgba(40, 30, 20, 0.18);
+  padding: 1.5rem 1.35rem 1.35rem;
+  min-height: 280px;
+}
+.card-face.ceremonial .letter-title {
+  font-family: var(--font-hand);
+  font-size: clamp(1.8rem, 5vw, 2.35rem);
+  line-height: 1.15;
+  margin: 0.35rem 0 0.85rem;
+  color: #5a2a22;
+  text-align: center;
+}
+.card-face.ceremonial .card-wish {
+  font-size: 1.08rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  text-align: center;
+  color: #3a2a22;
+  max-width: 28ch;
+  margin: 0 auto;
+}
+.card-face.ceremonial .letter-addressee {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.card-face.ceremonial .letter-signature {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  color: #7a3a30;
+}
+.letter-actions {
+  margin-top: 0.9rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.privacy.disclaimer {
+  font-size: 0.68rem;
+  opacity: 0.75;
+}
+
+.letter-title {
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  margin: 0.25rem 0 0.5rem;
+}
+.card-wish {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  min-height: 4.5rem;
+}
+.letter-addressee {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.letter-signature {
+  margin-top: 1rem;
+  text-align: right;
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+}
+
+/* —— Static fallback —— */
+.static-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  z-index: 2;
+}
+.static-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, #fff8e8 0%, transparent 55%),
+    linear-gradient(180deg, #c9dff0 0%, #eef6fb 55%, #f4efe6 100%);
+}
+.static-panel {
+  position: relative;
+  width: min(400px, 100%);
+  background: rgba(255, 250, 243, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.static-panel h1 {
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  margin: 0.5rem 0;
+}
+.static-icon {
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px rgba(232, 121, 199, 0.25);
+}

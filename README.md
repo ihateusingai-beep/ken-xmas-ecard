@@ -1,23 +1,42 @@
-# NT-D Xmas E-card (private)
+# Ken Xmas E-card
 
-Clean-room private Christmas e-card inspired by public Sneaky Santa UX patterns.
+Personal experimental Christmas e-card — local-first, free to host on GitHub Pages.
 
-- **Scope C:** R3F + Rapier shake-mecha play
-- **Style:** Gundam HUD / psycho-frame (original silhouette, no official marks)
-- **Storage:** local-first (`?card=1…` URL + `localStorage`)
-- **Brand:** NT-D Xmas — no Actplus / Sneaky Santa assets
+**Not a commercial product. Not affiliated with any brand.**
+
+## What it is
+
+- Write a short Christmas wish → seal → share via **compressed link** `#/?c=…` or **QR**
+- Recipient can play a light 3D workshop (drag the helper, open the gold letter) **or** open the letter on a static fallback if WebGL is unavailable
+- Tiny festive mecha accents only — Christmas stays primary
+- EN / 繁中 · Christmas BGM (CC0) + short SFX · no backend · $0
+
+## Live
+
+https://ihateusingai-beep.github.io/ken-xmas-ecard/
 
 ## Dev
 
 ```bash
-cd ~/works/ken-xmas-ecard
+cd ken-xmas-ecard
 npm install
 npm run dev
 ```
 
-- `/` play
-- `/create` compose + seal + share
+- `/#/` play
+- `/#/create` compose + seal + share
 
-## Notes
+## Share format
 
-Private use. Do not publish under original brand.
+Prefer: `https://…/ken-xmas-ecard/#/?c=<lz-payload>`  
+Legacy plain query still decoded when present.
+
+## Audio credits
+
+See `public/audio/CREDITS.txt`  
+BGM: “Happy synths loop with slight christmas feeling” by 3xBlast (CC0 · OpenGameArt).
+
+## License
+
+MIT — see `LICENSE`.  
+Do not present this as an official product of any third-party franchise.

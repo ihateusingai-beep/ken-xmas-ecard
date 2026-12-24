@@ -209,6 +209,7 @@ export function CreatePage() {
               </div>
               <p className="privacy">{c.privacy}</p>
               <p className="privacy credits">{content.settings.credits}</p>
+              <p className="privacy disclaimer">{content.settings.disclaimer}</p>
             </div>
           </form>
         )}

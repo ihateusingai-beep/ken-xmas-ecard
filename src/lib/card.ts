@@ -20,7 +20,7 @@ export type ManagedCard = {
 
 export const TITLE_MAX = 48
 export const NAME_MAX = 48
-export const MESSAGE_MAX = 180
+export const MESSAGE_MAX = 300
 export const LS_KEY = 'ken-xmas.managed-cards.v1'
 export const LOCALES: Locale[] = ['en', 'zh-Hant']
 

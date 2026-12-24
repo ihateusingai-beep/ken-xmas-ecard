@@ -5,3 +5,5 @@
 3. Deploy static only: GitHub Pages (`base: './'`, HashRouter)
 
 No API · No account · $0
+
+Legacy: plain `?card=1&title=…` still opens when present.
