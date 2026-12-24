@@ -15,6 +15,7 @@ type Phase = 'boot' | 'play' | 'letter'
 
 export function PlayPage() {
   const { locale, setLocale, content } = useLocale()
+  const [runId, setRunId] = useState(0)
   const [phase, setPhase] = useState<Phase>('boot')
   const [charge, setCharge] = useState(0)
   const [gifts, setGifts] = useState<Gift[]>([])
@@ -70,6 +71,7 @@ export function PlayPage() {
     setCharge(0)
     setLetterOpen(false)
     setLetterFound(false)
+    setRunId((n) => n + 1)
     setPhase('boot')
     window.setTimeout(() => setPhase('play'), 500)
   }
@@ -86,6 +88,7 @@ export function PlayPage() {
   return (
     <div className="play-root">
       <PlayScene
+        key={runId}
         charge={charge}
         setCharge={setCharge}
         gifts={gifts}

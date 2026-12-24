@@ -325,16 +325,27 @@ a {
   z-index: 5;
 }
 
-.hud > * {
-  pointer-events: auto;
-}
-
 .hud-top,
 .hud-bottom {
+  pointer-events: auto;
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
   align-items: center;
+}
+
+.center-hint {
+  pointer-events: none;
+  place-self: center;
+  text-align: center;
+  max-width: 20rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: rgba(255, 250, 243, 0.88);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  box-shadow: var(--shadow);
 }
 
 .pill {
@@ -366,19 +377,6 @@ a {
   background: linear-gradient(90deg, var(--green), var(--gold), var(--red));
   box-shadow: 0 0 10px rgba(201, 162, 39, 0.4);
   transition: width 0.12s linear;
-}
-
-.center-hint {
-  place-self: center;
-  text-align: center;
-  max-width: 20rem;
-  padding: 0.85rem 1rem;
-  border-radius: 16px;
-  background: rgba(255, 250, 243, 0.88);
-  border: 1px solid var(--line);
-  backdrop-filter: blur(8px);
-  color: var(--ink);
-  box-shadow: var(--shadow);
 }
 
 .letter-overlay {

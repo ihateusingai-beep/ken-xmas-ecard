@@ -1,4 +1,5 @@
 import type { CardData } from '../lib/card'
+import { publicUrl } from '../lib/asset'
 import { useLocale } from '../lib/locale'
 
 type FieldHandlers = {
@@ -33,7 +34,7 @@ export function CardFace({ card, sealed = false, fields }: Props) {
   return (
     <div className={`card-face${sealed ? ' sealed' : ''}`}>
       {sealed && <span className="sealed-stamp">SEALED</span>}
-      <img className="card-mark" src="/icon.jpg" alt="" width={42} height={42} />
+      <img className="card-mark" src={publicUrl('icon.jpg')} alt="" width={42} height={42} />
 
       {editable ? (
         <>

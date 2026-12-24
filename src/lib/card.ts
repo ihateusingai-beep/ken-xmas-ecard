@@ -25,9 +25,9 @@ export const LS_KEY = 'ken-xmas.managed-cards.v1'
 export const LOCALES: Locale[] = ['en', 'zh-Hant']
 
 const DEFAULT_WISH_EN =
-  'May your days be warm, your celebrations bright, and the year ahead full of delightful surprises.'
+  'Merry Christmas. May this winter keep you warm, lit from within, and gently understood.'
 const DEFAULT_WISH_ZH =
-  '願你的每一天都溫暖、每次慶祝都閃耀，而未來一年充滿令人愉快的驚喜。'
+  '聖誕快樂。願你今個冬天被溫柔接住，心有光、路有伴，小小被懂的感覺就是最好的禮物。'
 
 export function defaultWish(locale: Locale): string {
   return locale === 'zh-Hant' ? DEFAULT_WISH_ZH : DEFAULT_WISH_EN

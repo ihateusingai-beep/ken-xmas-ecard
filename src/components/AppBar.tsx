@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { publicUrl } from '../lib/asset'
 import { useLocale } from '../lib/locale'
 
 type Props = {
@@ -11,7 +12,7 @@ export function AppBar({ left, right, showBrandLink = true }: Props) {
   const { content } = useLocale()
   const brand = (
     <span className="appbar-brand">
-      <img src="/icon.jpg" alt="" width={28} height={28} />
+      <img src={publicUrl('icon.jpg')} alt="" width={28} height={28} />
       {content.brand}
     </span>
   )

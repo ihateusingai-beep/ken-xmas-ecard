@@ -1,6 +1,6 @@
 import { Physics, RigidBody, type RapierRigidBody } from '@react-three/rapier'
-import { Canvas, useFrame } from '@react-three/fiber'
-import { ContactShadows, Float, Sky } from '@react-three/drei'
+import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
+import { ContactShadows, Sky } from '@react-three/drei'
 import {
   Suspense,
   useEffect,
@@ -28,7 +28,7 @@ type SceneProps = {
   enabled: boolean
 }
 
-/** Small festive helper — Christmas main, tiny mecha accent (scale ~0.55). */
+/** Festive helper — Christmas main, tiny mecha accent. */
 function HelperMecha({
   bodyRef,
   enabled,
@@ -38,9 +38,12 @@ function HelperMecha({
   enabled: boolean
   onShake: (intensity: number) => void
 }) {
-  const drag = useRef({ active: false, lastX: 0, lastT: 0 })
+  const drag = useRef({ active: false, lastX: 0, lastT: 0, dir: 0 })
   const keys = useRef({ l: false, r: false })
   const glow = useRef<THREE.MeshStandardMaterial>(null)
+  const xRef = useRef(0)
+  const lastDir = useRef(0)
+  const shakeAcc = useRef(0)
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -51,69 +54,95 @@ function HelperMecha({
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.current.l = false
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.current.r = false
     }
+    const endDrag = () => {
+      drag.current.active = false
+    }
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
+    window.addEventListener('pointerup', endDrag)
+    window.addEventListener('pointercancel', endDrag)
     return () => {
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
+      window.removeEventListener('pointerup', endDrag)
+      window.removeEventListener('pointercancel', endDrag)
     }
   }, [])
 
-  useFrame((state) => {
+  useFrame((state, dt) => {
     const body = bodyRef.current
     if (!body || !enabled) return
 
-    let force = 0
-    if (keys.current.l) force -= 1
-    if (keys.current.r) force += 1
-    if (force !== 0) {
-      body.applyImpulse({ x: force * 0.28, y: 0, z: 0 }, true)
-      onShake(0.045)
+    let targetVx = 0
+    if (keys.current.l) targetVx -= 3.2
+    if (keys.current.r) targetVx += 3.2
+
+    if (drag.current.active) {
+      // keep moving in last drag direction slightly
+      targetVx += drag.current.dir * 2.4
     }
 
-    const t = state.clock.elapsedTime
-    if (glow.current) glow.current.emissiveIntensity = 0.55 + Math.sin(t * 3) * 0.2
-
     const tr = body.translation()
-    body.applyImpulse({ x: -tr.x * 0.08, y: 0, z: -tr.z * 0.05 }, true)
-    const lin = body.linvel()
-    body.setLinvel({ x: lin.x * 0.98, y: lin.y, z: lin.z * 0.98 }, true)
+    // soft clamp + centering spring
+    const spring = -tr.x * 1.6
+    const vx = THREE.MathUtils.clamp(targetVx + spring, -5, 5)
+    xRef.current = THREE.MathUtils.clamp(tr.x + vx * dt, -2.6, 2.6)
+
+    body.setNextKinematicTranslation({ x: xRef.current, y: 0.85, z: 0.35 })
+    body.setNextKinematicRotation({ x: 0, y: 0, z: 0, w: 1 })
+
+    const dir = Math.sign(vx) || 0
+    if (dir !== 0 && dir !== lastDir.current && lastDir.current !== 0) {
+      // direction reverse = shake tick
+      shakeAcc.current += 0.12
+      onShake(0.12)
+    } else if (Math.abs(vx) > 1.2) {
+      shakeAcc.current += dt * 0.15
+      onShake(dt * 0.12)
+    }
+    if (dir !== 0) lastDir.current = dir
+
+    const t = state.clock.elapsedTime
+    if (glow.current) glow.current.emissiveIntensity = 0.5 + Math.sin(t * 3) * 0.2
   })
+
+  const onDown = (e: ThreeEvent<PointerEvent>) => {
+    if (!enabled) return
+    e.stopPropagation()
+    ;(e.target as HTMLElement | undefined)?.setPointerCapture?.(e.pointerId)
+    drag.current.active = true
+    drag.current.lastX = e.point.x
+    drag.current.lastT = performance.now()
+    drag.current.dir = 0
+  }
+
+  const onMove = (e: ThreeEvent<PointerEvent>) => {
+    if (!drag.current.active || !enabled) return
+    e.stopPropagation()
+    const dx = e.point.x - drag.current.lastX
+    const now = performance.now()
+    const dtMs = Math.max(16, now - drag.current.lastT)
+    const speed = Math.abs(dx) / (dtMs / 1000)
+    drag.current.dir = Math.sign(dx) || drag.current.dir
+    drag.current.lastX = e.point.x
+    drag.current.lastT = now
+    if (speed > 0.4) onShake(Math.min(0.18, speed * 0.03))
+  }
 
   return (
     <RigidBody
       ref={bodyRef}
-      position={[0, 0.72, 0.4]}
-      colliders="cuboid"
-      linearDamping={1.5}
-      angularDamping={2.4}
-      enabledRotations={[false, true, false]}
+      type="kinematicPosition"
+      position={[0, 0.85, 0.35]}
+      colliders={false}
       canSleep={false}
     >
-      <group
-        scale={0.55}
-        onPointerDown={(e) => {
-          e.stopPropagation()
-          drag.current.active = true
-          drag.current.lastX = e.point.x
-          drag.current.lastT = performance.now()
-        }}
-        onPointerUp={() => {
-          drag.current.active = false
-        }}
-        onPointerMove={(e) => {
-          if (!drag.current.active || !bodyRef.current) return
-          const now = performance.now()
-          const dx = e.point.x - drag.current.lastX
-          const dtMs = Math.max(16, now - drag.current.lastT)
-          const speed = Math.abs(dx) / (dtMs / 1000)
-          bodyRef.current.applyImpulse({ x: dx * 2.0, y: 0.02, z: 0 }, true)
-          onShake(Math.min(0.12, speed * 0.02))
-          drag.current.lastX = e.point.x
-          drag.current.lastT = now
-        }}
-      >
-        {/* Santa-ish coat body + tiny mecha accents */}
+      <group scale={0.72} onPointerDown={onDown} onPointerMove={onMove}>
+        {/* fat invisible hit pad for easy drag */}
+        <mesh position={[0, 0.2, 0.2]} visible={false}>
+          <boxGeometry args={[2.2, 2.4, 1.2]} />
+          <meshBasicMaterial transparent opacity={0} />
+        </mesh>
         <mesh position={[-0.26, -0.5, 0]} castShadow>
           <boxGeometry args={[0.2, 0.55, 0.24]} />
           <meshStandardMaterial color="#6b1d1d" roughness={0.55} />
@@ -126,7 +155,6 @@ function HelperMecha({
           <boxGeometry args={[0.78, 0.85, 0.46]} />
           <meshStandardMaterial color="#c43c3c" roughness={0.45} metalness={0.15} />
         </mesh>
-        {/* belt */}
         <mesh position={[0, -0.15, 0.24]}>
           <boxGeometry args={[0.8, 0.1, 0.04]} />
           <meshStandardMaterial color="#2a1f18" />
@@ -135,7 +163,6 @@ function HelperMecha({
           <boxGeometry args={[0.14, 0.12, 0.04]} />
           <meshStandardMaterial color="#c9a227" metalness={0.5} roughness={0.3} />
         </mesh>
-        {/* tiny psycho core accent */}
         <mesh position={[0, 0.22, 0.26]}>
           <sphereGeometry args={[0.09, 16, 16]} />
           <meshStandardMaterial
@@ -146,7 +173,6 @@ function HelperMecha({
             roughness={0.25}
           />
         </mesh>
-        {/* head / hat */}
         <mesh position={[0, 0.72, 0]} castShadow>
           <sphereGeometry args={[0.28, 20, 20]} />
           <meshStandardMaterial color="#f3d7c2" roughness={0.6} />
@@ -159,10 +185,15 @@ function HelperMecha({
           <sphereGeometry args={[0.08, 12, 12]} />
           <meshStandardMaterial color="#fff8f0" />
         </mesh>
-        {/* tiny gold V accent on hat */}
         <mesh position={[0, 1.0, -0.05]} scale={0.55}>
           <coneGeometry args={[0.08, 0.22, 4]} />
-          <meshStandardMaterial color="#c9a227" metalness={0.6} roughness={0.3} emissive="#8a6a20" emissiveIntensity={0.15} />
+          <meshStandardMaterial
+            color="#c9a227"
+            metalness={0.6}
+            roughness={0.3}
+            emissive="#8a6a20"
+            emissiveIntensity={0.15}
+          />
         </mesh>
         <mesh position={[-0.62, 0.2, 0]} castShadow>
           <boxGeometry args={[0.18, 0.55, 0.18]} />
@@ -188,40 +219,44 @@ function GiftMesh({ gift, onOpen }: { gift: Gift; onOpen: (g: Gift) => void }) {
           : '#2f7d4a'
 
   return (
-    <Float speed={2} floatIntensity={0.55} rotationIntensity={0.35}>
-      <RigidBody position={gift.position} colliders="ball" restitution={0.35} linearDamping={0.8}>
-        <mesh
-          castShadow
-          onClick={(e) => {
-            e.stopPropagation()
-            onOpen(gift)
-          }}
-          onPointerOver={() => {
-            document.body.style.cursor = 'pointer'
-          }}
-          onPointerOut={() => {
-            document.body.style.cursor = 'default'
-          }}
-        >
-          {gift.kind === 'star' ? (
-            <octahedronGeometry args={[0.26, 0]} />
-          ) : gift.kind === 'letter' ? (
-            <boxGeometry args={[0.4, 0.28, 0.08]} />
-          ) : gift.kind === 'crate' ? (
-            <boxGeometry args={[0.32, 0.32, 0.32]} />
-          ) : (
-            <sphereGeometry args={[0.22, 18, 18]} />
-          )}
-          <meshStandardMaterial
-            color={color}
-            emissive={color}
-            emissiveIntensity={gift.kind === 'letter' ? 0.45 : 0.2}
-            metalness={0.25}
-            roughness={0.4}
-          />
-        </mesh>
-      </RigidBody>
-    </Float>
+    <RigidBody
+      position={gift.position}
+      colliders="ball"
+      restitution={0.4}
+      linearDamping={0.5}
+      angularDamping={0.4}
+    >
+      <mesh
+        castShadow
+        onClick={(e) => {
+          e.stopPropagation()
+          onOpen(gift)
+        }}
+        onPointerOver={() => {
+          document.body.style.cursor = 'pointer'
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = 'default'
+        }}
+      >
+        {gift.kind === 'star' ? (
+          <octahedronGeometry args={[0.28, 0]} />
+        ) : gift.kind === 'letter' ? (
+          <boxGeometry args={[0.42, 0.3, 0.1]} />
+        ) : gift.kind === 'crate' ? (
+          <boxGeometry args={[0.34, 0.34, 0.34]} />
+        ) : (
+          <sphereGeometry args={[0.24, 18, 18]} />
+        )}
+        <meshStandardMaterial
+          color={color}
+          emissive={color}
+          emissiveIntensity={gift.kind === 'letter' ? 0.55 : 0.22}
+          metalness={0.25}
+          roughness={0.4}
+        />
+      </mesh>
+    </RigidBody>
   )
 }
 
@@ -244,7 +279,6 @@ function Tree({ position }: { position: [number, number, number] }) {
         <coneGeometry args={[0.42, 0.75, 8]} />
         <meshStandardMaterial color="#4aad68" roughness={0.7} />
       </mesh>
-      {/* tiny pink accent ornament */}
       <mesh position={[0.25, 1.35, 0.35]}>
         <sphereGeometry args={[0.07, 10, 10]} />
         <meshStandardMaterial color="#e879c7" emissive="#e879c7" emissiveIntensity={0.35} />
@@ -257,7 +291,7 @@ function Tree({ position }: { position: [number, number, number] }) {
   )
 }
 
-function Snow({ count = 80 }: { count?: number }) {
+function Snow({ count = 70 }: { count?: number }) {
   const ref = useRef<THREE.Points>(null)
   const positions = useMemo(() => {
     const arr = new Float32Array(count * 3)
@@ -301,7 +335,6 @@ function Ground() {
           <meshStandardMaterial color="#eef6fb" roughness={0.95} metalness={0.05} />
         </mesh>
       </RigidBody>
-      {/* soft gold ring accent only */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0.3]}>
         <ringGeometry args={[1.6, 1.72, 48]} />
         <meshBasicMaterial color="#c9a227" transparent opacity={0.35} />
@@ -310,7 +343,6 @@ function Ground() {
       <Tree position={[3.4, 0, -1.2]} />
       <Tree position={[-4.2, 0, 1.2]} />
       <Tree position={[4.0, 0, 0.8]} />
-      {/* static gift piles */}
       <mesh position={[-2.2, 0.2, 1.4]} castShadow rotation={[0, 0.4, 0]}>
         <boxGeometry args={[0.45, 0.4, 0.45]} />
         <meshStandardMaterial color="#c43c3c" />
@@ -327,12 +359,29 @@ function Ground() {
   )
 }
 
-function SceneInner({ setCharge, gifts, onSpawnGift, onOpenGift, enabled }: SceneProps) {
+function SceneInner({ charge, setCharge, gifts, onSpawnGift, onOpenGift, enabled }: SceneProps) {
   const bodyRef = useRef<RapierRigidBody | null>(null)
   const spawnCooldown = useRef(0)
   const letterSpawned = useRef(false)
   const idRef = useRef(1)
+  const lastChargeSpawn = useRef(0)
   const kinds: GiftKind[] = useMemo(() => ['star', 'orb', 'crate', 'star', 'orb'], [])
+
+  const spawnOne = (forceLetter = false) => {
+    const side = Math.random() > 0.5 ? 1 : -1
+    const kind: GiftKind = forceLetter
+      ? 'letter'
+      : !letterSpawned.current && Math.random() > 0.45
+        ? ((letterSpawned.current = true), 'letter')
+        : kinds[Math.floor(Math.random() * kinds.length)]!
+    if (kind === 'letter') letterSpawned.current = true
+    const g: Gift = {
+      id: idRef.current++,
+      kind,
+      position: [side * (0.4 + Math.random() * 1.2), 2.3 + Math.random() * 0.4, 0.1 + Math.random() * 0.5],
+    }
+    onSpawnGift(g)
+  }
 
   const onShake = (intensity: number) => {
     if (!enabled) return
@@ -341,38 +390,23 @@ function SceneInner({ setCharge, gifts, onSpawnGift, onOpenGift, enabled }: Scen
 
   useFrame((_, dt) => {
     spawnCooldown.current = Math.max(0, spawnCooldown.current - dt)
+    if (!enabled) return
+    // drop gifts as charge climbs (reliable path)
+    const step = Math.floor(charge * 8) // 0..8
+    if (step > lastChargeSpawn.current && spawnCooldown.current <= 0) {
+      lastChargeSpawn.current = step
+      spawnCooldown.current = 0.22
+      spawnOne(step >= 5 && !letterSpawned.current)
+    }
   })
 
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      if (!enabled || spawnCooldown.current > 0) return
-      const body = bodyRef.current
-      if (!body) return
-      const v = body.linvel()
-      const speed = Math.hypot(v.x, v.z)
-      if (speed < 1.1) return
-      spawnCooldown.current = 0.35
-      const side = Math.random() > 0.5 ? 1 : -1
-      const kind: GiftKind =
-        !letterSpawned.current && Math.random() > 0.55
-          ? ((letterSpawned.current = true), 'letter')
-          : kinds[Math.floor(Math.random() * kinds.length)]!
-      const g: Gift = {
-        id: idRef.current++,
-        kind,
-        position: [side * (0.5 + Math.random() * 1.3), 2.0 + Math.random() * 0.5, 0.2 + Math.random() * 0.5],
-      }
-      onSpawnGift(g)
-      setCharge((c) => Math.min(1, c + 0.08))
-    }, 180)
-    return () => window.clearInterval(id)
-  }, [enabled, kinds, onSpawnGift, setCharge])
+  // reset letter tracker when gifts cleared externally is parent job; keep local
 
   return (
     <>
       <color attach="background" args={['#c9dff0']} />
       <Sky sunPosition={[40, 12, 20]} turbidity={4} rayleigh={1.2} mieCoefficient={0.01} />
-      <ambientLight intensity={0.65} />
+      <ambientLight intensity={0.7} />
       <directionalLight
         castShadow
         position={[5, 9, 4]}
@@ -381,9 +415,9 @@ function SceneInner({ setCharge, gifts, onSpawnGift, onOpenGift, enabled }: Scen
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <pointLight position={[0, 3, 2]} intensity={0.45} color="#e879c7" />
-      <hemisphereLight args={['#dcefff', '#c9b8a0', 0.45]} />
-      <fog attach="fog" args={['#c9dff0', 10, 28]} />
+      <pointLight position={[0, 3, 2]} intensity={0.4} color="#e879c7" />
+      <hemisphereLight args={['#dcefff', '#c9b8a0', 0.5]} />
+      <fog attach="fog" args={['#c9dff0', 12, 30]} />
       <Snow />
       <Ground />
       <HelperMecha bodyRef={bodyRef} enabled={enabled} onShake={onShake} />
@@ -400,14 +434,14 @@ export function PlayScene(props: SceneProps) {
     <Canvas
       className="play-canvas"
       shadows
-      camera={{ position: [0, 3.2, 8.5], fov: 42, near: 0.1, far: 80 }}
+      camera={{ position: [0, 3.2, 8.2], fov: 42, near: 0.1, far: 80 }}
       dpr={[1, 1.5]}
       onCreated={({ gl }) => {
         gl.setClearColor('#c9dff0')
       }}
     >
       <Suspense fallback={null}>
-        <Physics gravity={[0, -9.8, 0]} timeStep="vary">
+        <Physics gravity={[0, -9.8, 0]}>
           <SceneInner {...props} />
         </Physics>
       </Suspense>
