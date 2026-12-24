@@ -1,6 +1,6 @@
-BGM: "Happy synths loop with slight christmas feeling" by 3xBlast
-https://opengameart.org/content/happy-synths-loop-with-slight-christmas-feeling
-License: CC0 1.0
+BGM: “Merry Christmas” (atlasaudio-merry-christmas-617590)
+Source: Atlas Audio · user-provided download
+File: original MP3 as downloaded (no re-encode) · ~47s · 256 kbps stereo
 
-SFX: short trims from Ken local Gundam instrumental library (original generated assets).
-Gundam elements are visual/audio accents only — Christmas remains primary.
+SFX: short trims from Ken local library (original generated assets).
+Mecha elements are visual/audio accents only — Christmas remains primary.
