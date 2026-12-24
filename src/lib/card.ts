@@ -42,24 +42,24 @@ const TITLE_KEN_ZH = '聖誕快樂 · 躺平'
 const TITLE_CLASSIC_EN = 'Merry Christmas!'
 const TITLE_CLASSIC_ZH = '聖誕快樂！'
 
-export function defaultWish(locale: Locale, style: WishStyle = 'ken'): string {
-  if (style === 'classic') return locale === 'zh-Hant' ? WISH_CLASSIC_ZH : WISH_CLASSIC_EN
-  return locale === 'zh-Hant' ? WISH_KEN_ZH : WISH_KEN_EN
+export function defaultWish(locale: Locale, style: WishStyle = 'classic'): string {
+  if (style === 'ken') return locale === 'zh-Hant' ? WISH_KEN_ZH : WISH_KEN_EN
+  return locale === 'zh-Hant' ? WISH_CLASSIC_ZH : WISH_CLASSIC_EN
 }
 
-export function defaultTitle(locale: Locale, style: WishStyle = 'ken'): string {
-  if (style === 'classic') return locale === 'zh-Hant' ? TITLE_CLASSIC_ZH : TITLE_CLASSIC_EN
-  return locale === 'zh-Hant' ? TITLE_KEN_ZH : TITLE_KEN_EN
+export function defaultTitle(locale: Locale, style: WishStyle = 'classic'): string {
+  if (style === 'ken') return locale === 'zh-Hant' ? TITLE_KEN_ZH : TITLE_KEN_EN
+  return locale === 'zh-Hant' ? TITLE_CLASSIC_ZH : TITLE_CLASSIC_EN
 }
 
 export function allDefaultWishes(locale: Locale): string[] {
-  return [defaultWish(locale, 'ken'), defaultWish(locale, 'classic')]
+  return [defaultWish(locale, 'classic'), defaultWish(locale, 'ken')]
 }
 
 export function allDefaultTitles(locale: Locale): string[] {
   return [
-    defaultTitle(locale, 'ken'),
     defaultTitle(locale, 'classic'),
+    defaultTitle(locale, 'ken'),
     locale === 'zh-Hant' ? '聖誕快樂 · 不勞而獲' : 'Merry Christmas — free loot',
   ]
 }
@@ -92,7 +92,7 @@ export function normalizeCard(raw: Partial<CardData> & { locale?: string }): Car
 export function isDefaultCard(card: CardData, locale: Locale): boolean {
   const wishes = allDefaultWishes(locale)
   const titles = allDefaultTitles(locale)
-  const msg = card.message ?? defaultWish(locale, 'ken')
+  const msg = card.message ?? defaultWish(locale, 'classic')
   return (
     !card.to &&
     !card.from &&

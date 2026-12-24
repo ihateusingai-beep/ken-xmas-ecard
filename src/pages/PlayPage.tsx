@@ -79,13 +79,13 @@ export function PlayPage() {
     if (fromUrl) {
       return normalizeCard({
         ...fromUrl,
-        message: fromUrl.message || defaultWish(fromUrl.locale, 'ken'),
-        title: fromUrl.title || defaultTitle(fromUrl.locale, 'ken'),
+        message: fromUrl.message || defaultWish(fromUrl.locale, 'classic'),
+        title: fromUrl.title || defaultTitle(fromUrl.locale, 'classic'),
       })
     }
     return normalizeCard({
       locale,
-      message: defaultWish(locale, 'ken'),
+      message: defaultWish(locale, 'classic'),
       title: content.play.defaultTitle,
     })
   }, [locale, content.play.defaultTitle])

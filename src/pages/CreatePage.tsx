@@ -30,14 +30,14 @@ export function CreatePage() {
   const nav = useNavigate()
   const c = content.create
 
-  const [wishStyle, setWishStyle] = useState<WishStyle>('ken')
+  const [wishStyle, setWishStyle] = useState<WishStyle>('classic')
   const wishDefault = defaultWish(locale, wishStyle)
   const titleDefault = defaultTitle(locale, wishStyle)
 
   const [title, setTitle] = useState('')
   const [to, setTo] = useState('')
   const [from, setFrom] = useState('')
-  const [message, setMessage] = useState(() => defaultWish(locale, 'ken'))
+  const [message, setMessage] = useState(() => defaultWish(locale, 'classic'))
   const [touchedMsg, setTouchedMsg] = useState(false)
   const [touchedTitle, setTouchedTitle] = useState(false)
   const [readyUrl, setReadyUrl] = useState<string | null>(null)
@@ -228,17 +228,17 @@ export function CreatePage() {
               <div className="lang-toggle wish-toggle">
                 <button
                   type="button"
-                  className={wishStyle === 'ken' ? 'active' : ''}
-                  onClick={() => applyWishStyle('ken')}
-                >
-                  {c.wishKen}
-                </button>
-                <button
-                  type="button"
                   className={wishStyle === 'classic' ? 'active' : ''}
                   onClick={() => applyWishStyle('classic')}
                 >
                   {c.wishClassic}
+                </button>
+                <button
+                  type="button"
+                  className={wishStyle === 'ken' ? 'active' : ''}
+                  onClick={() => applyWishStyle('ken')}
+                >
+                  {c.wishKen}
                 </button>
               </div>
             </div>
