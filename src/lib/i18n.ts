@@ -169,7 +169,7 @@ const zh: Content = {
     titleLabel: '標題',
     messageLabel: '你想講嘅聖誕說話',
     messagePlaceholder: '想講咩就寫咩⋯⋯',
-    toLabel: '俾邊個',
+    toLabel: '給：',
     toPlaceholder: '對方個名',
     fromLabel: '邊個送',
     fromPlaceholder: '你個名',
