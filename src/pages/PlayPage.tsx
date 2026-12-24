@@ -58,6 +58,7 @@ export function PlayPage() {
   const [webgl, setWebgl] = useState(true)
   const [sceneError, setSceneError] = useState(false)
   const [letterReveal, setLetterReveal] = useState(false)
+  const [giftToast, setGiftToast] = useState<string | null>(null)
 
   const card: CardData = useMemo(() => {
     const fromUrl = cardFromSearch(window.location.href)
@@ -90,6 +91,27 @@ export function PlayPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  useEffect(() => {
+    if (!giftToast) return
+    const t = window.setTimeout(() => setGiftToast(null), 2600)
+    return () => window.clearTimeout(t)
+  }, [giftToast])
+
+  const dropLetterGift = useCallback(() => {
+    setGifts((prev) => {
+      if (prev.some((g) => g.kind === 'letter')) return prev
+      return [
+        ...prev,
+        {
+          id: Date.now() + Math.floor(Math.random() * 999),
+          kind: 'letter' as const,
+          position: [0, 2.6, 0.35] as [number, number, number],
+        },
+      ]
+    })
+    setLetterFound(true)
+  }, [])
+
   const onSpawnGift = useCallback((g: Gift) => {
     setGifts((prev) => {
       if (prev.length >= 16) return prev
@@ -103,8 +125,10 @@ export function PlayPage() {
     audio.playLetter()
     markCoachSeen()
     dismissCoach()
+    setGiftToast(null)
     setLetterReveal(false)
     setLetterOpen(true)
+    setLetterFound(true)
     setPhase('letter')
     requestAnimationFrame(() => {
       requestAnimationFrame(() => setLetterReveal(true))
@@ -121,9 +145,15 @@ export function PlayPage() {
   const onOpenGift = useCallback(
     (g: Gift) => {
       setGifts((prev) => prev.filter((x) => x.id !== g.id))
-      if (g.kind === 'letter') openLetter()
+      if (g.kind === 'letter') {
+        openLetter()
+        return
+      }
+      // Empty box: guide user + guarantee gold letter exists
+      setGiftToast(content.play.emptyGift)
+      dropLetterGift()
     },
-    [openLetter],
+    [openLetter, content.play.emptyGift, dropLetterGift],
   )
 
   const replay = () => {
@@ -133,6 +163,7 @@ export function PlayPage() {
     setLetterFound(false)
     setLetterReveal(false)
     setSceneError(false)
+    setGiftToast(null)
     setRunId((n) => n + 1)
     setPhase('boot')
   }
@@ -205,18 +236,22 @@ export function PlayPage() {
           </div>
 
           <div className="center-hint" style={{ pointerEvents: 'none' }}>
-            {!letterFound && !showCoach && (
+            {giftToast && <div className="gift-toast">{giftToast}</div>}
+            {!letterFound && !showCoach && !giftToast && (
               <>
                 <div className="pill" style={{ margin: '0 auto 0.5rem' }}>
                   {content.play.badge}
                 </div>
                 <div>{content.play.instruction}</div>
+                <div className="privacy" style={{ marginTop: 6 }}>
+                  {content.play.letterHint}
+                </div>
                 <div className="charge hud-ticks" style={{ margin: '0.65rem auto 0' }}>
                   <span style={{ width: `${Math.round(charge * 100)}%` }} />
                 </div>
               </>
             )}
-            {letterFound && !letterOpen && <div>{content.play.letterReady}</div>}
+            {letterFound && !letterOpen && !giftToast && <div>{content.play.letterReady}</div>}
           </div>
 
           <div className="hud-bottom">

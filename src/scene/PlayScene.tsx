@@ -309,42 +309,41 @@ function GiftMesh({ gift, onOpen }: { gift: Gift; onOpen: (g: Gift) => void }) {
   }, [])
 
   useFrame((state) => {
-    if (!isLetter) return
     const t = state.clock.elapsedTime
     const age = (performance.now() - born.current) / 1000
     if (group.current) {
-      group.current.rotation.y = t * 0.9
-      group.current.position.y = Math.sin(t * 2.4) * 0.04
+      if (isLetter) {
+        group.current.rotation.y = t * 0.7
+        group.current.position.y = 0.12 + Math.sin(t * 2.4) * 0.06
+      } else {
+        group.current.rotation.y = Math.sin(t * 1.2 + gift.id) * 0.15
+        group.current.position.y = Math.sin(t * 2 + gift.id) * 0.03
+      }
     }
+    if (!isLetter) return
     if (beam.current) {
-      beam.current.opacity = 0.18 + Math.sin(t * 3.2) * 0.08
+      beam.current.opacity = 0.2 + Math.sin(t * 3.2) * 0.08
       beam.current.emissiveIntensity = 0.55 + Math.sin(t * 2.6) * 0.2
     }
     if (spark.current) {
       const mat = spark.current.material as THREE.PointsMaterial
       const burst = Math.min(1, age * 2.2)
-      mat.opacity = age < 1.2 ? 0.95 * (1 - age / 1.6) + 0.35 : 0.4 + Math.sin(t * 4) * 0.12
+      mat.opacity = age < 1.2 ? 0.95 * (1 - age / 1.6) + 0.35 : 0.45 + Math.sin(t * 4) * 0.12
       spark.current.scale.setScalar(0.7 + burst * 1.1 + Math.sin(t * 3) * 0.08)
       spark.current.rotation.y = t * 0.6
     }
   })
 
-  const color =
-    gift.kind === 'letter'
-      ? '#c9a227'
-      : gift.kind === 'star'
-        ? '#5bb8c9'
-        : gift.kind === 'orb'
-          ? '#c43c3c'
-          : '#2f7d4a'
+  const boxColor =
+    gift.kind === 'star' ? '#5bb8c9' : gift.kind === 'orb' ? '#c43c3c' : gift.kind === 'crate' ? '#2f7d4a' : '#c9a227'
 
   return (
     <RigidBody
       position={gift.position}
       colliders="ball"
-      restitution={0.4}
-      linearDamping={0.5}
-      angularDamping={0.4}
+      restitution={0.35}
+      linearDamping={0.55}
+      angularDamping={0.5}
     >
       <group
         ref={group}
@@ -359,70 +358,93 @@ function GiftMesh({ gift, onOpen }: { gift: Gift; onOpen: (g: Gift) => void }) {
           document.body.style.cursor = 'default'
         }}
       >
-        {isLetter && (
+        {isLetter ? (
           <>
-            {/* god-ray / spotlight column */}
-            <mesh position={[0, 1.2, 0]}>
-              <cylinderGeometry args={[0.08, 0.42, 2.4, 16, 1, true]} />
+            {/* spotlight */}
+            <mesh position={[0, 1.35, 0]}>
+              <cylinderGeometry args={[0.1, 0.5, 2.6, 16, 1, true]} />
               <meshStandardMaterial
                 ref={beam}
                 color="#ffe6a0"
                 emissive="#ffd978"
-                emissiveIntensity={0.6}
+                emissiveIntensity={0.65}
                 transparent
-                opacity={0.22}
+                opacity={0.24}
                 side={THREE.DoubleSide}
                 depthWrite={false}
               />
             </mesh>
-            <pointLight color="#ffd978" intensity={1.35} distance={4.5} decay={2} position={[0, 0.6, 0]} />
-            <mesh position={[0, 0.05, 0]}>
-              <sphereGeometry args={[0.55, 16, 16]} />
-              <meshBasicMaterial color="#ffd978" transparent opacity={0.12} depthWrite={false} />
-            </mesh>
+            <pointLight color="#ffd978" intensity={1.6} distance={5} decay={2} position={[0, 0.7, 0]} />
             <points ref={spark}>
               <bufferGeometry>
                 <bufferAttribute attach="attributes-position" args={[sparkPos, 3]} />
               </bufferGeometry>
-              <pointsMaterial
-                color="#fff6d0"
-                size={0.07}
-                sizeAttenuation
-                transparent
-                opacity={0.85}
-                depthWrite={false}
-              />
+              <pointsMaterial color="#fff6d0" size={0.08} sizeAttenuation transparent opacity={0.9} depthWrite={false} />
             </points>
-            {/* soft ground disc under letter */}
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]}>
-              <ringGeometry args={[0.15, 0.55, 32]} />
-              <meshBasicMaterial color="#c9a227" transparent opacity={0.35} depthWrite={false} />
+            {/* envelope body */}
+            <mesh castShadow position={[0, 0.05, 0]}>
+              <boxGeometry args={[0.72, 0.48, 0.08]} />
+              <meshStandardMaterial
+                color="#f5e6c8"
+                emissive="#c9a227"
+                emissiveIntensity={0.35}
+                metalness={0.15}
+                roughness={0.45}
+              />
+            </mesh>
+            {/* envelope flap */}
+            <mesh position={[0, 0.22, 0.02]} rotation={[0.55, 0, 0]} castShadow>
+              <boxGeometry args={[0.72, 0.28, 0.04]} />
+              <meshStandardMaterial color="#e8d4a8" emissive="#b8922a" emissiveIntensity={0.25} roughness={0.5} />
+            </mesh>
+            {/* gold rim */}
+            <mesh position={[0, 0.05, 0.05]}>
+              <boxGeometry args={[0.76, 0.52, 0.02]} />
+              <meshStandardMaterial color="#c9a227" emissive="#c9a227" emissiveIntensity={0.55} metalness={0.5} />
+            </mesh>
+            {/* wax seal */}
+            <mesh position={[0, 0.02, 0.1]} castShadow>
+              <cylinderGeometry args={[0.11, 0.11, 0.04, 20]} />
+              <meshStandardMaterial color="#9b2c2c" emissive="#c43c3c" emissiveIntensity={0.35} roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 0.02, 0.13]}>
+              <sphereGeometry args={[0.04, 12, 12]} />
+              <meshStandardMaterial color="#ffd978" emissive="#ffd978" emissiveIntensity={0.7} />
+            </mesh>
+            {/* ground ring */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.18, 0]}>
+              <ringGeometry args={[0.2, 0.62, 36]} />
+              <meshBasicMaterial color="#c9a227" transparent opacity={0.45} depthWrite={false} />
             </mesh>
           </>
-        )}
-        <mesh castShadow>
-          {gift.kind === 'star' ? (
-            <octahedronGeometry args={[0.28, 0]} />
-          ) : gift.kind === 'letter' ? (
-            <boxGeometry args={[0.48, 0.34, 0.12]} />
-          ) : gift.kind === 'crate' ? (
-            <boxGeometry args={[0.34, 0.34, 0.34]} />
-          ) : (
-            <sphereGeometry args={[0.24, 18, 18]} />
-          )}
-          <meshStandardMaterial
-            color={color}
-            emissive={color}
-            emissiveIntensity={isLetter ? 0.85 : 0.22}
-            metalness={isLetter ? 0.45 : 0.25}
-            roughness={isLetter ? 0.28 : 0.4}
-          />
-        </mesh>
-        {isLetter && (
-          <mesh position={[0, 0, 0.07]}>
-            <boxGeometry args={[0.18, 0.12, 0.02]} />
-            <meshStandardMaterial color="#fff8e8" emissive="#fff0c8" emissiveIntensity={0.35} />
-          </mesh>
+        ) : (
+          <>
+            {/* gift box */}
+            <mesh castShadow>
+              <boxGeometry args={[0.42, 0.38, 0.42]} />
+              <meshStandardMaterial color={boxColor} emissive={boxColor} emissiveIntensity={0.18} roughness={0.45} />
+            </mesh>
+            {/* ribbon */}
+            <mesh position={[0, 0.05, 0]} castShadow>
+              <boxGeometry args={[0.12, 0.4, 0.44]} />
+              <meshStandardMaterial color="#c9a227" metalness={0.4} roughness={0.35} />
+            </mesh>
+            <mesh position={[0, 0.05, 0]} castShadow>
+              <boxGeometry args={[0.44, 0.4, 0.12]} />
+              <meshStandardMaterial color="#c9a227" metalness={0.4} roughness={0.35} />
+            </mesh>
+            {/* bow */}
+            <mesh position={[0, 0.28, 0]} castShadow>
+              <sphereGeometry args={[0.1, 12, 12]} />
+              <meshStandardMaterial color="#c9a227" emissive="#c9a227" emissiveIntensity={0.2} />
+            </mesh>
+            {gift.kind === 'star' && (
+              <mesh position={[0, 0.42, 0]}>
+                <octahedronGeometry args={[0.12, 0]} />
+                <meshStandardMaterial color="#fff8e8" emissive="#5bb8c9" emissiveIntensity={0.4} />
+              </mesh>
+            )}
+          </>
         )}
       </group>
     </RigidBody>
@@ -537,21 +559,29 @@ function SceneInner({ charge, setCharge, gifts, onSpawnGift, onOpenGift, enabled
   const spawnCooldown = useRef(0)
   const letterSpawned = useRef(false)
   const idRef = useRef(1)
+  const spawnCount = useRef(0)
   const lastChargeSpawn = useRef(0)
-  const kinds: GiftKind[] = useMemo(() => ['star', 'orb', 'crate', 'star', 'orb'], [])
+  const kinds: GiftKind[] = useMemo(() => ['crate', 'orb', 'crate', 'star', 'crate'], [])
 
   const spawnOne = (forceLetter = false) => {
     const side = Math.random() > 0.5 ? 1 : -1
-    const kind: GiftKind = forceLetter
+    spawnCount.current += 1
+    // Guarantee gold letter by 2nd drop, often on 1st
+    const mustLetter =
+      forceLetter ||
+      (!letterSpawned.current && (spawnCount.current >= 2 || (spawnCount.current === 1 && Math.random() > 0.35)))
+    const kind: GiftKind = mustLetter
       ? 'letter'
-      : !letterSpawned.current && Math.random() > 0.45
-        ? ((letterSpawned.current = true), 'letter')
-        : kinds[Math.floor(Math.random() * kinds.length)]!
+      : kinds[Math.floor(Math.random() * kinds.length)]!
     if (kind === 'letter') letterSpawned.current = true
     const g: Gift = {
       id: idRef.current++,
       kind,
-      position: [side * (0.4 + Math.random() * 1.2), 2.3 + Math.random() * 0.4, 0.1 + Math.random() * 0.5],
+      position: [
+        kind === 'letter' ? (Math.random() - 0.5) * 0.8 : side * (0.5 + Math.random() * 1.1),
+        2.4 + Math.random() * 0.35,
+        0.15 + Math.random() * 0.45,
+      ],
     }
     onSpawnGift(g)
   }
@@ -564,16 +594,19 @@ function SceneInner({ charge, setCharge, gifts, onSpawnGift, onOpenGift, enabled
   useFrame((_, dt) => {
     spawnCooldown.current = Math.max(0, spawnCooldown.current - dt)
     if (!enabled) return
-    // drop gifts as charge climbs (reliable path)
-    const step = Math.floor(charge * 8) // 0..8
+    // Faster charge→gift path; force letter by step 2
+    const step = Math.floor(charge * 10) // 0..10
     if (step > lastChargeSpawn.current && spawnCooldown.current <= 0) {
       lastChargeSpawn.current = step
-      spawnCooldown.current = 0.22
-      spawnOne(step >= 5 && !letterSpawned.current)
+      spawnCooldown.current = 0.18
+      spawnOne(step >= 2 && !letterSpawned.current)
+    }
+    // Safety: full charge still no letter
+    if (charge >= 0.95 && !letterSpawned.current && spawnCooldown.current <= 0) {
+      spawnCooldown.current = 0.3
+      spawnOne(true)
     }
   })
-
-  // reset letter tracker when gifts cleared externally is parent job; keep local
 
   return (
     <>

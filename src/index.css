@@ -474,6 +474,13 @@ a.btn {
   line-height: 1.4;
 }
 
+.gift-toast {
+  font-weight: 700;
+  color: #7a2424;
+  text-wrap: balance;
+  animation: coach-in 0.35s var(--ease-out) both;
+}
+
 .pill {
   display: inline-flex;
   align-items: center;

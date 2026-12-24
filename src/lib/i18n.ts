@@ -44,6 +44,8 @@ export type Content = {
     giftReady: string
     letterReady: string
     openLetter: string
+    emptyGift: string
+    letterHint: string
     badge: string
     replay: string
     createOwn: string
@@ -117,9 +119,11 @@ const en: Content = {
   play: {
     loading: 'Warming up the workshop…',
     instruction: 'Drag the little helper left & right · or hold ← → / A D',
-    giftReady: 'Tap a gift',
-    letterReady: 'Open the sealed letter',
-    openLetter: 'Open letter',
+    giftReady: 'Tap gifts · gold one has the card',
+    letterReady: 'Gold letter is here — tap it or open below',
+    openLetter: 'Open Christmas card',
+    emptyGift: 'Not this one — the glowing gold letter holds the card.',
+    letterHint: 'Look for the gold envelope with a seal',
     badge: 'Gift charge',
     replay: 'Start over',
     createOwn: 'Write a new card',
@@ -134,8 +138,8 @@ const en: Content = {
     coach: {
       title: 'How to open the surprise',
       step1: 'The red helper in the middle is yours — drag it left & right.',
-      step2: 'Gifts drop as you move. Look for the gold letter.',
-      step3: 'Tap the gold letter (or “Open letter”) to read the wish.',
+      step2: 'Gift boxes drop. One glowing gold envelope is the Christmas card.',
+      step3: 'Tap the gold letter (or “Open Christmas card”) to read.',
       gotIt: 'Got it — let’s play',
       hint: 'Or tap “Open letter now” below to skip the game.',
     },
@@ -194,9 +198,11 @@ const zh: Content = {
   play: {
     loading: '工作室整緊禮物⋯⋯',
     instruction: '左右拖中間個小幫手掉禮物 · 或者按住 ← → / A D',
-    giftReady: '撳禮物',
-    letterReady: '拆封信啦',
-    openLetter: '開聖誕信',
+    giftReady: '撳禮物 · 金色嗰封先有卡',
+    letterReady: '金信封喺度——撳佢，或者下面開卡',
+    openLetter: '開聖誕卡',
+    emptyGift: '唔係呢盒——發光金信封入面先有聖誕卡。',
+    letterHint: '搵有蠟印嘅金信封',
     badge: '禮物蓄力',
     replay: '再來一次',
     createOwn: '自己寫一張',
@@ -211,8 +217,8 @@ const zh: Content = {
     coach: {
       title: '點樣拆驚喜',
       step1: '中間嗰個紅色小幫手係你嘅——左右拖佢。',
-      step2: '郁就會掉禮物；留意金色封信。',
-      step3: '撳金信（或者「開聖誕信」）睇祝福。',
+      step2: '會掉禮物盒；有一封發光金信封＝聖誕卡。',
+      step3: '撳金信封（或者「開聖誕卡」）睇祝福。',
       gotIt: '得，開始',
       hint: '想偷懶就撳下面「直接開信」。',
     },
