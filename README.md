@@ -15,6 +15,12 @@ Personal experimental Christmas e-card — local-first, free to host on GitHub P
 
 https://ihateusingai-beep.github.io/ken-xmas-ecard/
 
+**Pages source = `gh-pages` branch** (not `main`). After code changes:
+
+```bash
+npm run deploy   # build dist → push gh-pages
+```
+
 ## Dev
 
 ```bash
