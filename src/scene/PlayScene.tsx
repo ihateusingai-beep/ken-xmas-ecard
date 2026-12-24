@@ -300,7 +300,7 @@ function Tree({ position }: { position: [number, number, number] }) {
   )
 }
 
-function Snow({ count = 70 }: { count?: number }) {
+function Snow({ count = 90 }: { count?: number }) {
   const ref = useRef<THREE.Points>(null)
   const positions = useMemo(() => {
     const arr = new Float32Array(count * 3)
@@ -317,10 +317,10 @@ function Snow({ count = 70 }: { count?: number }) {
     if (!pts) return
     const attr = pts.geometry.attributes.position as THREE.BufferAttribute
     for (let i = 0; i < count; i++) {
-      let y = attr.getY(i) - dt * (0.4 + (i % 5) * 0.08)
+      let y = attr.getY(i) - dt * (0.35 + (i % 5) * 0.07)
       if (y < 0) y = 7 + Math.random()
       attr.setY(i, y)
-      attr.setX(i, attr.getX(i) + Math.sin(i + performance.now() * 0.001) * 0.002)
+      attr.setX(i, attr.getX(i) + Math.sin(i + performance.now() * 0.0009) * 0.0025)
     }
     attr.needsUpdate = true
   })
@@ -330,7 +330,7 @@ function Snow({ count = 70 }: { count?: number }) {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial color="#ffffff" size={0.08} sizeAttenuation transparent opacity={0.85} />
+      <pointsMaterial color="#ffffff" size={0.09} sizeAttenuation transparent opacity={0.9} depthWrite={false} />
     </points>
   )
 }
@@ -345,8 +345,12 @@ function Ground() {
         </mesh>
       </RigidBody>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0.3]}>
-        <ringGeometry args={[1.6, 1.72, 48]} />
-        <meshBasicMaterial color="#c9a227" transparent opacity={0.35} />
+        <ringGeometry args={[1.55, 1.78, 56]} />
+        <meshBasicMaterial color="#c9a227" transparent opacity={0.42} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0.3]}>
+        <ringGeometry args={[0.55, 0.72, 48]} />
+        <meshBasicMaterial color="#e879c7" transparent opacity={0.22} />
       </mesh>
       <Tree position={[-3.2, 0, -1.6]} />
       <Tree position={[3.4, 0, -1.2]} />
@@ -413,27 +417,28 @@ function SceneInner({ charge, setCharge, gifts, onSpawnGift, onOpenGift, enabled
 
   return (
     <>
-      <color attach="background" args={['#c9dff0']} />
-      <Sky sunPosition={[40, 12, 20]} turbidity={4} rayleigh={1.2} mieCoefficient={0.01} />
-      <ambientLight intensity={0.7} />
+      <color attach="background" args={['#b9d4ea']} />
+      <Sky sunPosition={[28, 10, 18]} turbidity={5.5} rayleigh={1.05} mieCoefficient={0.012} />
+      <ambientLight intensity={0.78} color="#fff6ee" />
       <directionalLight
         castShadow
         position={[5, 9, 4]}
-        intensity={1.25}
-        color="#fff4e6"
+        intensity={1.35}
+        color="#ffe8c8"
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <pointLight position={[0, 3, 2]} intensity={0.4} color="#e879c7" />
-      <hemisphereLight args={['#dcefff', '#c9b8a0', 0.5]} />
-      <fog attach="fog" args={['#c9dff0', 12, 30]} />
-      <Snow />
+      <pointLight position={[0, 2.8, 2.2]} intensity={0.55} color="#e879c7" distance={12} />
+      <pointLight position={[-3, 2, 1]} intensity={0.25} color="#c9a227" distance={10} />
+      <hemisphereLight args={['#e4f2ff', '#c9b8a0', 0.55]} />
+      <fog attach="fog" args={['#b9d4ea', 10, 26]} />
+      <Snow count={90} />
       <Ground />
       <HelperMecha bodyRef={bodyRef} enabled={enabled} onShake={onShake} />
       {gifts.map((g) => (
         <GiftMesh key={g.id} gift={g} onOpen={onOpenGift} />
       ))}
-      <ContactShadows position={[0, 0.02, 0]} opacity={0.35} scale={14} blur={2.8} far={5} />
+      <ContactShadows position={[0, 0.02, 0]} opacity={0.4} scale={14} blur={2.6} far={5} />
     </>
   )
 }
@@ -446,7 +451,8 @@ export function PlayScene(props: SceneProps) {
       camera={{ position: [0, 3.2, 8.2], fov: 42, near: 0.1, far: 80 }}
       dpr={[1, 1.5]}
       onCreated={({ gl }) => {
-        gl.setClearColor('#c9dff0')
+        gl.setClearColor('#b9d4ea')
+        gl.toneMappingExposure = 1.08
       }}
     >
       <Suspense fallback={null}>
